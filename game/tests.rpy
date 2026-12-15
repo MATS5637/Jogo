@@ -68,6 +68,7 @@ testcase scene_layouts_load:
 
 testcase title_menu_keyboard_navigation:
     assert screen "main_menu"
+    assert eval _preferences.self_voicing == False
     screenshot "title-menu.png"
     keysym "s"
     assert eval renpy.get_screen("main_menu").scope.get("selected_menu") == 1
@@ -75,15 +76,24 @@ testcase title_menu_keyboard_navigation:
     assert eval renpy.get_screen("main_menu").scope.get("selected_menu") == 0
     click id "main_menu_item_4"
     assert screen "about"
+    click id "game_menu_back"
+    assert not screen "about"
     keysym "K_ESCAPE"
     assert screen "main_menu"
     click text "CARREGAR"
     assert screen "load"
     click id "game_menu_back"
+    assert not screen "load"
+    assert screen "main_menu"
+    click id "main_menu_item_3"
+    assert screen "preferences"
+    click id "game_menu_back"
+    assert not screen "preferences"
     assert screen "main_menu"
     click id "main_menu_item_3"
     assert screen "preferences"
     keysym "K_ESCAPE"
+    assert not screen "preferences"
     assert screen "main_menu"
 
 testcase title_menu_arrow_navigation:
@@ -101,3 +111,4 @@ testcase title_menu_space_confirmation:
     assert screen "preferences"
     keysym "K_ESCAPE"
     assert screen "main_menu"
+

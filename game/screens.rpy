@@ -142,6 +142,8 @@ screen choice(items):
         for i in items:
             textbutton i.caption action i.action xalign 0.5
 
+default _menu_return_to_title = False
+
 screen main_menu():
     tag menu
     default selected_menu = 0
@@ -190,10 +192,10 @@ screen main_menu():
 
         $ menu_items = [
             ("NOVO JOGO", [Function(menu_confirm_sound), Show("new_game_confirmation")] if newest_save else [Function(menu_confirm_sound), Start()], True),
-            ("CONTINUAR", [Function(menu_confirm_sound), FileLoad(newest_save, confirm=False, slot=True)] if newest_save else NullAction(), newest_save is not None),
-            ("CARREGAR", [Function(menu_confirm_sound), ShowMenu("load")], True),
-            ("CONFIGURA\u00c7\u00d5ES", [Function(menu_confirm_sound), ShowMenu("preferences")], True),
-            ("CR\u00c9DITOS", [Function(menu_confirm_sound), ShowMenu("about")], True),
+            ("CONTINUAR", [SetVariable("_menu_return_to_title", False), Function(menu_confirm_sound), FileLoad(newest_save, confirm=False, slot=True)] if newest_save else NullAction(), newest_save is not None),
+            ("CARREGAR", [SetVariable("_menu_return_to_title", True), Function(menu_confirm_sound), ShowMenu("load")], True),
+            ("CONFIGURA\u00c7\u00d5ES", [SetVariable("_menu_return_to_title", True), Function(menu_confirm_sound), ShowMenu("preferences")], True),
+            ("CR\u00c9DITOS", [SetVariable("_menu_return_to_title", True), Function(menu_confirm_sound), ShowMenu("about")], True),
             ("SAIR", [Function(menu_confirm_sound), Quit(confirm=True)], True),
         ]
         vbox:
@@ -280,15 +282,15 @@ screen pause_options():
             spacing 14
             text "PAUSADO" size 30 color "#9fe3dc" bold True xalign 0.5
             textbutton "Voltar ao jogo" action Hide("pause_options") style "menu_button"
-            textbutton "Salvar" action [Hide("pause_options"), ShowMenu("save")] style "menu_button"
-            textbutton "Carregar jogo" action [Hide("pause_options"), ShowMenu("load")] style "menu_button"
+            textbutton "Salvar" action [Hide("pause_options"), SetVariable("_menu_return_to_title", False), ShowMenu("save")] style "menu_button"
+            textbutton "Carregar jogo" action [Hide("pause_options"), SetVariable("_menu_return_to_title", False), ShowMenu("load")] style "menu_button"
             textbutton "Configurações" action [Hide("pause_options"), ShowMenu("preferences")] style "menu_button"
             textbutton "Histórico" action [Hide("pause_options"), ShowMenu("history")] style "menu_button"
             textbutton "Sair para o menu principal" action [Hide("pause_options"), MainMenu(confirm=True)] style "menu_button"
 
 screen game_menu(title="MENU"):
     tag menu
-    key "K_ESCAPE" action (ShowMenu("main_menu") if main_menu else Return())
+    key "K_ESCAPE" action ([SetVariable("_menu_return_to_title", False), Hide("load"), Hide("preferences"), Hide("about"), Hide("history"), Hide("save"), ShowMenu("main_menu")] if _menu_return_to_title else Return())
     add Solid("#080d17f5")
     frame:
         xalign 0.5 yalign 0.5 xsize 1120 ysize 690
@@ -299,7 +301,7 @@ screen game_menu(title="MENU"):
             hbox:
                 text title size 34 color "#b5f2e8" bold True
                 null width 0 xfill True
-                textbutton "VOLTAR  ‹" id "game_menu_back" action (ShowMenu("main_menu") if main_menu else Return()) style "menu_back_button"
+                textbutton "VOLTAR  ‹" id "game_menu_back" action ([SetVariable("_menu_return_to_title", False), Hide("load"), Hide("preferences"), Hide("about"), Hide("history"), Hide("save"), ShowMenu("main_menu")] if _menu_return_to_title else Return()) style "menu_back_button"
             frame:
                 xfill True
                 ysize 2
@@ -352,7 +354,7 @@ screen file_slots(mode):
                     background Solid("#1b293c")
                     hover_background Solid("#263b52")
                     sensitive mode == "load" or display_slot != 1
-                    action (FileLoad(actual_slot, page=save_page) if mode == "load" else (NullAction() if display_slot == 1 else FileSave(actual_slot)))
+                    action ([SetVariable("_menu_return_to_title", False), FileLoad(actual_slot, page=save_page)] if mode == "load" else (NullAction() if display_slot == 1 else FileSave(actual_slot)))
                     vbox:
                         xfill True
                         spacing 7

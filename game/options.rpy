@@ -52,6 +52,8 @@ define config.default_text_cps = 42
 init python:
     config.keymap["game_menu"] = ["K_ESCAPE", "K_MENU"]
     config.keymap["button_select"].append("K_SPACE")
+    config.keymap["self_voicing"] = []
+    config.keymap["clipboard_voicing"] = []
     renpy.clear_keymap_cache()
     config.keymap["rollback"] = [key for key in config.keymap["rollback"] if key != "mousedown_4"]
     config.overlay_screens.append("quick_menu")
@@ -72,4 +74,8 @@ init -10 python:
 
     def menu_confirm_sound():
         pass
+
+label before_main_menu:
+    $ _preferences.self_voicing = False
+    return
 
