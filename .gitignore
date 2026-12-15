@@ -1,0 +1,14 @@
+# Ren'Py SDK
+.renpy-sdk/
+renpy-*-sdk*.exe
+*.7z.exe
+
+# Dados locais e backups
+.renpy-user-data/
+backups/
+
+# Arquivos temporários
+*.pyc
+__pycache__/
+.DS_Store
+Thumbs.db
