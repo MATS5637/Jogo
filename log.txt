@@ -1,0 +1,40 @@
+2026-12-15 14:45:34 UTC
+Windows-11-10.0.26300-SP0
+Ren'Py 8.6.2.26112614
+
+Early init took 75 ms
+Loading error handling took 27 ms
+Loading script took 114 ms
+Loading save slot metadata took 26 ms
+Loading persistent took 0 ms
+Running init code took 41 ms
+Loading analysis data took 7 ms
+Analyze and compile ATL took 1 ms
+Reloading save slot metadata took 1 ms
+Dump and make backups took 0 ms
+Cleaning cache took 0 ms
+Making clean stores took 1 ms
+Initial gc took 33 ms
+nvdrs: Loaded, about to disable thread optimizations.
+nvdrs: b"Couldn't load nvlib." (can be ignored)
+Creating interface object took 1 ms
+Init translation took 0 ms
+Cleaning stores took 0 ms
+Load screen analysis took 8 ms
+Analyze screens took 0 ms
+Save screen analysis took 0 ms
+Save pyanalysis took 0 ms
+Save bytecode took 0 ms
+﻿Ren'Py 8.6.2.26112614 lint report, generated at: Tue Dec 15 11:45:34 2026
+
+
+Statistics:
+
+The game contains 80 dialogue blocks, containing 973 words and 5,597
+characters, for an average of 12.2 words and 70 characters per block.
+
+The game contains 3 menus, 4 images, and 27 screens.
+
+
+Lint is not a substitute for thorough testing. Remember to update Ren'Py
+before releasing. New releases fix bugs and improve compatibility.

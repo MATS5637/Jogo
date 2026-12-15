@@ -1,0 +1,14 @@
+{
+  "name": "entrelinhas-scene-editor",
+  "displayName": "Entre Linhas Scene Editor",
+  "description": "Editor visual de composição de sprites para o projeto Entre Linhas.",
+  "version": "0.1.0",
+  "publisher": "entrelinhas-local",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onCommand:entrelinhas.openSceneEditor"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [{ "command": "entrelinhas.openSceneEditor", "title": "Entre Linhas: Abrir editor visual de cenas" }]
+  }
+}

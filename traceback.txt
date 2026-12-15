@@ -1,0 +1,35 @@
+﻿I'm sorry, but an uncaught exception occurred.
+
+While running game code:
+  File "renpy/pygame/image.pyx", line 164, in renpy.pygame.image.save
+  File "renpy/pygame/iostream.pyx", line 1441, in renpy.pygame.iostream.open_io
+  File "renpy/pygame/iostream.pyx", line 683, in renpy.pygame.iostream.IOPath.__init__
+OSError: Could not open 'C:\\Users\\mathe\\Downloads\\Jogo\\tests\\screenshots\\title-menu.png': Couldn't open C:\Users\mathe\Downloads\Jogo\tests\screenshots\title-menu.png: The process cannot access the file because it is being used by another process.
+
+-- Full Traceback ------------------------------------------------------------
+
+Traceback (most recent call last):
+  File "renpy/test/testexecution.py", line 692, in update
+    node_executor.execute()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "renpy/test/testexecution.py", line 592, in execute
+    self.node_state = self.node.execute(self.node_state, elapsed)
+                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/test/testast.py", line 1814, in execute
+    self.save_image(img, fname)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "renpy/test/testast.py", line 1885, in save_image
+    renpy.display.scale.image_save_unscaled(img, filename)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "renpy/display/scale.py", line 77, in image_save_unscaled
+    pygame.image.save(surf, filename)  # pygame does the filename encoding.
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^                                      
+  File "renpy/pygame/image.pyx", line 164, in renpy.pygame.image.save
+  File "renpy/pygame/iostream.pyx", line 1441, in renpy.pygame.iostream.open_io
+  File "renpy/pygame/iostream.pyx", line 683, in renpy.pygame.iostream.IOPath.__init__
+OSError: Could not open 'C:\\Users\\mathe\\Downloads\\Jogo\\tests\\screenshots\\title-menu.png': Couldn't open C:\Users\mathe\Downloads\Jogo\tests\screenshots\title-menu.png: The process cannot access the file because it is being used by another process.
+
+Windows-11-10.0.26300-SP0 AMD64
+Ren'Py 8.6.2.26112614
+Entre Linhas 0.1
+Tue Dec 15 11:45:02 2026

@@ -1,0 +1,355 @@
+{
+  "schema_version": 1,
+  "scenes": {
+    "classroom|SEXTA-FEIRA · 09:17|blonde,popular,gothic": {
+      "blonde": {
+        "x": 0.21645543174330498,
+        "y": 1.0535503553760013,
+        "scale": 1.2,
+        "sx": 1,
+        "sy": 1,
+        "z": 0,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      },
+      "popular": {
+        "x": 0.48940765009111664,
+        "y": 1.5319937898182796,
+        "scale": 1.9990861860368079,
+        "sx": 1,
+        "sy": 1,
+        "z": 2,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      },
+      "gothic": {
+        "x": 0.7670976303422908,
+        "y": 1.530891796999579,
+        "scale": 1.976628771584442,
+        "sx": 1,
+        "sy": 1,
+        "z": 2,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      }
+    },
+    "classroom|SEXTA-FEIRA · 09:17|blonde,gothic": {
+      "blonde": {
+        "x": 0.3228774584328468,
+        "y": 1.0058700032764811,
+        "scale": 1.2,
+        "sx": 1,
+        "sy": 1,
+        "z": 0,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      },
+      "gothic": {
+        "x": 0.6393868198255568,
+        "y": 1.5320754136047459,
+        "scale": 2,
+        "sx": 1,
+        "sy": 1,
+        "z": 1,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      }
+    },
+    "classroom|SEXTA-FEIRA · 09:17|blonde,gothic,popular": {
+      "blonde": {
+        "x": 0.21959600104304225,
+        "y": 1.075995845898709,
+        "scale": 1.2,
+        "sx": 1,
+        "sy": 1,
+        "z": 0,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      },
+      "gothic": {
+        "x": 0.7568815740526731,
+        "y": 1.609014689303309,
+        "scale": 2,
+        "sx": 1,
+        "sy": 1,
+        "z": 1,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      },
+      "popular": {
+        "x": 0.485232396548185,
+        "y": 1.5466457895299597,
+        "scale": 2.02,
+        "sx": 1,
+        "sy": 1,
+        "z": 2,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      }
+    },
+    "classroom|SEXTA-FEIRA · 09:17|blonde": {
+      "blonde": {
+        "x": 0.5,
+        "y": 1,
+        "scale": 1.2,
+        "sx": 1,
+        "sy": 1,
+        "z": 0,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      }
+    },
+    "classroom|SEXTA-FEIRA · 09:17|blonde,popular": {
+      "blonde": {
+        "x": 0.32995282191320374,
+        "y": 1.0991614423841969,
+        "scale": 1.2,
+        "sx": 1,
+        "sy": 1,
+        "z": 0,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      },
+      "popular": {
+        "x": 0.631132094144566,
+        "y": 1.5729559720764166,
+        "scale": 2,
+        "sx": 1,
+        "sy": 1,
+        "z": 1,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      }
+    },
+    "classroom|SEXTA-FEIRA · 09:17|gothic": {
+      "gothic": {
+        "x": 0.5073112988989741,
+        "y": 1.6363731538405004,
+        "scale": 2.01,
+        "sx": 1,
+        "sy": 1,
+        "z": 0,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      }
+    },
+    "classroom|SEXTA-FEIRA · 09:17|gothic,blonde": {
+      "gothic": {
+        "x": 0.30283032533068655,
+        "y": 1.5897274442832283,
+        "scale": 2.01,
+        "sx": 1,
+        "sy": 1,
+        "z": 0,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      },
+      "blonde": {
+        "x": 0.6122640983198597,
+        "y": 1.058280943892042,
+        "scale": 1.21,
+        "sx": 1,
+        "sy": 1,
+        "z": 1,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      }
+    },
+    "classroom|SEXTA-FEIRA · 09:17|popular": {
+      "popular": {
+        "x": 0.4849057113033614,
+        "y": 1.638387894103784,
+        "scale": 2.03,
+        "sx": 1,
+        "sy": 1,
+        "z": 0,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      }
+    },
+    "classroom|SEXTA-FEIRA · 09:17|popular,gothic": {
+      "popular": {
+        "x": 0.332311321391292,
+        "y": 1.5357443605859729,
+        "scale": 2,
+        "sx": 1,
+        "sy": 1,
+        "z": 0,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      },
+      "gothic": {
+        "x": 0.6441038637663693,
+        "y": 1.5797694851254396,
+        "scale": 2,
+        "sx": 1,
+        "sy": 1,
+        "z": 1,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      }
+    },
+    "classroom|SEXTA-FEIRA · 09:17|popular,blonde": {
+      "popular": {
+        "x": 0.3452830460284595,
+        "y": 1.538364785658402,
+        "scale": 2,
+        "sx": 1,
+        "sy": 1,
+        "z": 0,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      },
+      "blonde": {
+        "x": 0.6346697758847444,
+        "y": 1.0540880158608235,
+        "scale": 1.23,
+        "sx": 1,
+        "sy": 1,
+        "z": 1,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      }
+    },
+    "classroom|SEXTA-FEIRA · 09:17|popular,blonde,gothic": {
+      "popular": {
+        "x": 0.4988207727532738,
+        "y": 1.5409853306898627,
+        "scale": 2.01,
+        "sx": 1,
+        "sy": 1,
+        "z": 0,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      },
+      "blonde": {
+        "x": 0.21179245240580533,
+        "y": 1.0713837090356901,
+        "scale": 1.2,
+        "sx": 1,
+        "sy": 1,
+        "z": 1,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      },
+      "gothic": {
+        "x": 0.7870283203474686,
+        "y": 1.5965409173459082,
+        "scale": 2,
+        "sx": 1,
+        "sy": 1,
+        "z": 2,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      }
+    },
+    "classroom|SEXTA-FEIRA · 09:17|gothic,popular": {
+      "gothic": {
+        "x": 0.3181604594766703,
+        "y": 1.602306148404197,
+        "scale": 2,
+        "sx": 1,
+        "sy": 1,
+        "z": 0,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      },
+      "popular": {
+        "x": 0.641745319303645,
+        "y": 1.5567086808513158,
+        "scale": 2.03,
+        "sx": 1,
+        "sy": 1,
+        "z": 1,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      }
+    },
+    "classroom|SEXTA-FEIRA · 09:17|gothic,popular,blonde": {
+      "gothic": {
+        "x": 0.772877413448211,
+        "y": 1.595492755314205,
+        "scale": 2.02,
+        "sx": 1,
+        "sy": 1,
+        "z": 0,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      },
+      "popular": {
+        "x": 0.47759432243511557,
+        "y": 1.550943409806683,
+        "scale": 2.03,
+        "sx": 1,
+        "sy": 1,
+        "z": 1,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      },
+      "blonde": {
+        "x": 0.19056604707228295,
+        "y": 1.0813417481661665,
+        "scale": 1.21,
+        "sx": 1,
+        "sy": 1,
+        "z": 2,
+        "visible": true,
+        "opacity": 1,
+        "ground": false,
+        "ratio": true
+      }
+    }
+  }
+}

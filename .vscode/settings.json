@@ -1,0 +1,16 @@
+{
+  "files.associations": {
+    "*.rpy": "renpy",
+    "*.rpym": "renpy"
+  },
+  "python.analysis.exclude": [
+    "**/*.rpy",
+    "**/*.rpym"
+  ],
+  "files.exclude": {
+    "**/*.rpyc": true,
+    "**/*.rpa": true,
+    "**/*.rpymc": true,
+    "game/cache/": true
+  }
+}
