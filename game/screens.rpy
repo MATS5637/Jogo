@@ -1,7 +1,9 @@
 ## Interface própria desenhada com formas Ren'Py. Arte final pode substituir cada placeholder.
+default scene_speaking_person = None
+
 transform sprite_fade_in:
     on show:
-        alpha 0.0
+        alpha (1.0 if persistent.reduce_motion else 0.0)
         linear UI_SPRITE_FADE alpha 1.0
 
 transform next_line_bob:
@@ -65,9 +67,7 @@ screen painted_scene(kind, caption=""):
                     yalign 1.0
 screen cast_portraits(people=[]):
     zorder 5
-    $ say_screen = renpy.get_screen("say")
-    $ current_who = say_screen.scope.get("who") if say_screen else None
-    $ speaking_person = {blonde_name: "blonde", popular_name: "popular", gothic_name: "gothic"}.get(current_who)
+    $ speaking_person = scene_speaking_person
     $ scene_layout_data = scene_layout(people)
     $ draw_order = scene_draw_order(people, scene_layout_data, speaking_person)
     for person in draw_order:
@@ -394,7 +394,13 @@ screen preferences():
                 spacing 18
                 text "Velocidade do texto" size 18 color "#f0f2f7" yalign 0.5
                 bar value Preference("text speed") xsize 480
-            textbutton "Avanço automático" action Preference("auto-forward", "toggle") style "small_utility_button"
+            textbutton ("Avanço automático: ligado" if _preferences.afm_enable else "Avanço automático: desligado") action Preference("auto-forward", "toggle") style "small_utility_button"
+            text "TELA" size 16 color "#8ad8d0" bold True
+            hbox:
+                spacing 12
+                textbutton ("Modo janela · ativo" if not _preferences.fullscreen else "Modo janela") action Preference("display", "window") style "small_utility_button"
+                textbutton ("Tela cheia · ativa" if _preferences.fullscreen else "Tela cheia") action Preference("display", "fullscreen") style "small_utility_button"
+            text "ACESSIBILIDADE E ANIMAÇÕES" size 16 color "#8ad8d0" bold True
             textbutton ("Reduzir anima\u00e7\u00f5es: ligado" if persistent.reduce_motion else "Reduzir anima\u00e7\u00f5es: desligado") action ToggleField(persistent, "reduce_motion") style "small_utility_button"
             text "Configurações padrão do Ren’Py; volume é configurável mesmo sem áudio nesta versão." size 14 color "#8598ae"
 

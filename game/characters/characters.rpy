@@ -5,11 +5,12 @@ define popular_name = "Akari"
 define gothic_name = "Rei"
 define coordinator_name = "Responsável pelo projeto"
 
-define p = Character("[protagonist_name]", color="#c8f1eb")
-define l = Character("[blonde_name]", color="#d8efaa")
-define v = Character("[popular_name]", color="#ffb3c0")
-define g = Character("[gothic_name]", color="#c9b8ff")
-define c = Character("[coordinator_name]", color="#f0d6a5")
+define narrator = Character(None, callback=scene_character_callback(None))
+define p = Character("[protagonist_name]", color="#c8f1eb", callback=scene_character_callback(None))
+define l = Character("[blonde_name]", color="#d8efaa", callback=scene_character_callback("blonde"))
+define v = Character("[popular_name]", color="#ffb3c0", callback=scene_character_callback("popular"))
+define g = Character("[gothic_name]", color="#c9b8ff", callback=scene_character_callback("gothic"))
+define c = Character("[coordinator_name]", color="#f0d6a5", callback=scene_character_callback(None))
 
 image nanami = "images/characters/nanami.png"
 image akari = "images/characters/akari.png"

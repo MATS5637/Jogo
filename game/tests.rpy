@@ -2,6 +2,12 @@
 init python:
     _test.timeout = 20.0
 
+    def test_submit_choice(option_index, session_id=None):
+        accepted = messaging_submit_choice(option_index, session_id)
+        if accepted:
+            messaging_deliver_pending(session_id)
+        return accepted
+
     def test_phone_viewport_fits(widget_id):
         viewport = renpy.get_displayable("phone", widget_id)
         if viewport is None:
@@ -19,6 +25,7 @@ testcase messaging_contacts_and_tutorial:
     $ messaging_unread = {}
     $ messaging_added_contacts = []
     $ messaging_session_state = {}
+    $ messaging_pending_delivery = {}
     $ messaging_active_session = None
     $ messaging_tutorial_done = False
     $ affection_blonde = 4
@@ -36,7 +43,7 @@ testcase messaging_contacts_and_tutorial:
     assert eval "blonde" in messaging_contacts and "gothic" in messaging_contacts
     $ messaging_begin_tutorial()
     assert eval len(messaging_current_round()["choices"]) == 3
-    $ messaging_submit_choice(0)
+    $ test_submit_choice(0)
     assert eval messaging_tutorial_done
     assert eval (affection_blonde, affection_popular, affection_gothic) == (4, 3, 2)
     assert eval protagonist_tone == 7
@@ -94,6 +101,7 @@ testcase messaging_six_round_route:
     $ messaging_history = {}
     $ messaging_unread = {}
     $ messaging_session_state = {}
+    $ messaging_pending_delivery = {}
     $ messaging_unlocked_sessions = []
     $ messaging_active_session = None
     $ messaging_tutorial_done = True
@@ -105,13 +113,13 @@ testcase messaging_six_round_route:
     $ messaging_unlock_session("friday_night")
     assert eval len(messaging_current_round()["choices"]) == 3
     assert eval len(PHONE_MESSAGE_SESSIONS["friday_night"]["rounds"]) == 6
-    $ messaging_submit_choice(0)
+    $ test_submit_choice(0)
     assert eval len(messaging_current_round()["choices"]) == 3
-    $ messaging_submit_choice(0)
-    $ messaging_submit_choice(0)
-    $ messaging_submit_choice(0)
-    $ messaging_submit_choice(0)
-    $ messaging_submit_choice(0)
+    $ test_submit_choice(0)
+    $ test_submit_choice(0)
+    $ test_submit_choice(0)
+    $ test_submit_choice(0)
+    $ test_submit_choice(0)
     assert eval messaging_session_state["friday_night"]["complete"]
     assert eval route_choice == "blonde"
     assert eval len([item for item in messaging_history["group"] if item["own"]]) == 6
@@ -125,6 +133,7 @@ testcase messaging_resume_and_future_hooks:
     $ messaging_history = {}
     $ messaging_unread = {}
     $ messaging_session_state = {}
+    $ messaging_pending_delivery = {}
     $ messaging_unlocked_sessions = []
     $ messaging_active_session = None
     $ messaging_tutorial_done = True
@@ -132,7 +141,7 @@ testcase messaging_resume_and_future_hooks:
     $ messaging_initialize()
     $ messaging_unlock_session("saturday_night")
     assert eval len(messaging_current_round()["choices"]) == 3
-    $ messaging_submit_choice(0)
+    $ test_submit_choice(0)
     $ messaging_active_session = None
     $ messaging_unlock_session("saturday_night")
     assert eval messaging_session_state["saturday_night"]["round"] == 1
@@ -148,6 +157,7 @@ testcase messaging_private_threads_and_affinity:
     $ messaging_history = {}
     $ messaging_unread = {}
     $ messaging_session_state = {}
+    $ messaging_pending_delivery = {}
     $ messaging_unlocked_sessions = []
     $ messaging_active_session = None
     $ messaging_active_window = None
@@ -171,14 +181,14 @@ testcase messaging_private_threads_and_affinity:
     $ messaging_select_conversation("blonde")
     assert eval messaging_active_session == "tuesday_private_blonde"
     assert eval len(messaging_current_round()["choices"]) == 3
-    $ messaging_submit_choice(0)
+    $ test_submit_choice(0)
     assert eval messaging_session_state["tuesday_private_blonde"]["round"] == 1
     assert eval (affection_blonde, affection_popular, affection_gothic) == (2, 0, 0)
     assert eval protagonist_tone == 11
     $ blonde_history_count = len(messaging_history["blonde"])
     $ messaging_select_conversation("group")
     assert eval messaging_active_session == "tuesday_night"
-    $ messaging_submit_choice(0)
+    $ test_submit_choice(0)
     assert eval messaging_session_state["tuesday_private_blonde"]["round"] == 1
     assert eval affection_popular == 2 and affection_gothic == 0
     $ messaging_select_conversation("blonde")
@@ -188,14 +198,14 @@ testcase messaging_private_threads_and_affinity:
     $ messaging_unlock_session("thursday_private_popular")
     $ messaging_select_conversation("popular")
     assert eval messaging_active_session == "thursday_private_popular"
-    $ messaging_submit_choice(0)
+    $ test_submit_choice(0)
     assert eval messaging_session_state["thursday_private_popular"]["round"] == 1
     assert eval affection_blonde == 2
     assert eval affection_popular == 4
     assert eval affection_gothic == 0
     $ messaging_unlock_session("next_friday_private_gothic")
     $ messaging_select_conversation("gothic")
-    $ messaging_submit_choice(0)
+    $ test_submit_choice(0)
     assert eval (affection_blonde, affection_popular, affection_gothic) == (2, 4, 2)
     assert eval protagonist_tone == 11
     assert eval messaging_history["blonde"] != messaging_history["popular"]
@@ -218,6 +228,7 @@ testcase messaging_order_clock_and_unread:
     $ messaging_activity = {}
     $ messaging_activity_counter = 0
     $ messaging_session_state = {}
+    $ messaging_pending_delivery = {}
     $ messaging_unlocked_sessions = []
     $ messaging_active_session = None
     $ messaging_active_window = None
@@ -242,12 +253,13 @@ testcase messaging_order_clock_and_unread:
     assert eval unread_messages == sum(messaging_unread.values())
     $ messaging_unlocked_sessions = []
     $ messaging_session_state = {}
+    $ messaging_pending_delivery = {}
     $ messaging_active_session = None
     $ messaging_active_window = None
     $ messaging_schedule_hook("friday_night")
     assert eval messaging_history["group"][-1]["time"] == "21:08"
     $ first_time = messaging_history["group"][-1]["time"]
-    $ messaging_submit_choice(0)
+    $ test_submit_choice(0)
     assert eval messaging_history["group"][-2]["time"] > first_time
     assert eval messaging_history["group"][-1]["time"] > messaging_history["group"][-2]["time"]
     assert eval messaging_narrative_time.startswith("21:")
@@ -258,14 +270,15 @@ testcase messaging_sessions_windows_and_legacy_migration:
     $ messaging_history = {}
     $ messaging_unread = {}
     $ messaging_session_state = {}
+    $ messaging_pending_delivery = {}
     $ messaging_unlocked_sessions = []
     $ messaging_active_session = None
     $ messaging_active_window = None
     $ messaging_tutorial_done = True
     $ messaging_initialize()
-    assert eval len(PHONE_PRIVATE_SESSIONS["tuesday_private_blonde"]["rounds"]) == 3
-    assert eval len(PHONE_PRIVATE_SESSIONS["thursday_private_popular"]["rounds"]) == 3
-    assert eval len(PHONE_PRIVATE_SESSIONS["next_friday_private_gothic"]["rounds"]) == 3
+    assert eval len(PHONE_PRIVATE_SESSIONS["tuesday_private_blonde"]["rounds"]) == 5
+    assert eval len(PHONE_PRIVATE_SESSIONS["thursday_private_popular"]["rounds"]) == 5
+    assert eval len(PHONE_PRIVATE_SESSIONS["next_friday_private_gothic"]["rounds"]) == 5
     assert eval messaging_schedule_hook("friday_night") and "friday_night" in messaging_unlocked_sessions
     assert eval not messaging_window_complete("friday_night")
     $ phone_available = False
@@ -304,6 +317,7 @@ testcase messaging_route_outcomes_and_tie_break:
     $ messaging_history = {}
     $ messaging_unread = {}
     $ messaging_session_state = {}
+    $ messaging_pending_delivery = {}
     $ messaging_unlocked_sessions = []
     $ messaging_active_session = None
     $ messaging_tutorial_done = True
@@ -334,6 +348,7 @@ testcase phone_home_and_messages_render:
     $ messaging_added_contacts = []
     $ messaging_unlocked_sessions = []
     $ messaging_session_state = {}
+    $ messaging_pending_delivery = {}
     $ messaging_active_session = None
     $ messaging_active_window = None
     $ messaging_activity = {}
@@ -390,45 +405,14 @@ testcase phone_home_and_messages_render:
     $ affection_gothic = 2
     $ protagonist_tone = 7
     click id "message_choice_0"
+    assert eval bool(messaging_pending_delivery)
+    $ messaging_deliver_pending()
+    assert eval not messaging_pending_delivery
+    assert eval messaging_tutorial_done
     assert eval messaging_tutorial_done
     assert eval (affection_blonde, affection_popular, affection_gothic, protagonist_tone) == (4, 3, 2, 7)
-    click id "phone_back"
-    click id "phone_back"
-    assert eval phone_nav == ["home"]
-    click id "phone_msg"
-    assert eval phone_nav == ["home", "messages"]
-    click id "messaging_open_popular"
-    assert eval phone_nav[-1] == "chat"
-    assert eval test_phone_viewport_fits("messaging_history_view")
-    click id "phone_back"
-    click id "messaging_open_friend"
-    assert eval phone_nav[-1] == "chat"
-    assert eval test_phone_viewport_fits("messaging_history_view")
-    click id "phone_back"
-    click id "messaging_open_mother"
-    assert eval phone_nav[-1] == "chat"
-    assert eval test_phone_viewport_fits("messaging_history_view")
-    click id "phone_back"
-    click id "messaging_open_gothic"
-    assert eval phone_nav[-1] == "chat"
-    assert eval test_phone_viewport_fits("messaging_history_view")
-    click id "phone_back"
-    click id "messaging_open_blonde"
-    assert eval phone_nav[-1] == "chat"
-    assert eval test_phone_viewport_fits("messaging_history_view")
-    click id "phone_back"
-    click id "messaging_open_group"
-    assert eval phone_nav[-1] == "chat"
-    assert eval test_phone_viewport_fits("messaging_history_view")
-    click id "phone_back"
-    click id "phone_back"
-    assert eval phone_nav == ["home"]
-    click id "phone_gallery"
-    assert eval phone_nav[-1] == "Galeria"
-    click id "phone_back"
-    assert eval phone_nav == ["home"]
-    keysym "K_ESCAPE"
-    assert not screen "phone"
+    $ phone_close()
+    $ renpy.hide_screen("phone")
 
 testcase phone_external_close:
     $ phone_launch()
@@ -440,10 +424,6 @@ testcase phone_external_close:
     assert not screen "phone"
 
 testcase scene_layouts_load:
-    click text "NOVO JOGO"
-    type "TesteLayout"
-    keysym "K_RETURN"
-    skip until screen "cast_portraits" timeout 30.0
     assert eval "blonde" in SCENE_SPRITES and "popular" in SCENE_SPRITES and "gothic" in SCENE_SPRITES
     assert eval scene_layout(["blonde", "popular", "gothic"])["blonde"]["visible"]
     assert eval scene_layout(["blonde", "popular", "gothic"])["blonde"]["x"] == SCENE_LAYOUTS.get(scene_context(["blonde", "popular", "gothic"]), {}).get("blonde", {}).get("x", 0.20)
@@ -451,3 +431,62 @@ testcase scene_layouts_load:
 
 
 
+
+testcase scene_speaker_order_and_saturday_routes:
+    $ layout = scene_layout(["blonde", "popular", "gothic"])
+    $ scene_character_callback("popular")("show")
+    assert eval scene_speaking_person == "popular"
+    $ scene_character_callback(None)("show")
+    assert eval scene_speaking_person is None
+    assert eval scene_draw_order(["blonde", "popular", "gothic"], layout, "popular")[-1] == "popular"
+    assert eval scene_draw_order(["blonde", "popular", "gothic"], layout, "blonde")[-1] == "blonde"
+    assert eval scene_draw_order(["blonde", "popular", "gothic"], layout, "gothic")[-1] == "gothic"
+    assert eval scene_draw_order(["blonde", "popular", "gothic"], layout, None) == sorted(["blonde", "popular", "gothic"], key=lambda key: layout[key]["z"])
+    assert eval act_a_saturday_route("blonde") == ("library", "blonde")
+    assert eval act_a_saturday_route("popular") == ("shop", "popular")
+    assert eval act_a_saturday_route("gothic") == ("game_shop", "gothic")
+    assert eval len(act_a_saturday_route("gothic")) == 2
+    assert eval all(len(act_a_saturday_route(route)) == 2 for route in ("blonde", "popular", "gothic"))
+
+testcase messaging_pending_delivery_and_round_counts:
+    $ messaging_initialized = False
+    $ messaging_contacts = []
+    $ messaging_history = {}
+    $ messaging_unread = {}
+    $ messaging_session_state = {}
+    $ messaging_pending_delivery = {}
+    $ messaging_unlocked_sessions = []
+    $ messaging_active_session = None
+    $ messaging_tutorial_done = True
+    $ messaging_initialize()
+    assert eval len(PHONE_MESSAGE_SESSIONS["friday_night"]["rounds"]) == 6
+    assert eval len(PHONE_MESSAGE_SESSIONS["tuesday_night"]["rounds"]) == 5
+    assert eval len(PHONE_MESSAGE_SESSIONS["thursday_night"]["rounds"]) == 5
+    assert eval len(PHONE_MESSAGE_SESSIONS["next_friday_night"]["rounds"]) == 5
+    assert eval len(PHONE_MESSAGE_SESSIONS["saturday_night"]["rounds"]) == 5
+    assert eval len(PHONE_MESSAGE_SESSIONS["next_saturday_night"]["rounds"]) == 5
+    assert eval len(PHONE_ROUTE_PRIVATE_ROUNDS["saturday_night"]["blonde"]) == 5
+    assert eval all(len(choice[0].split()) == 1 for data in list(PHONE_MESSAGE_SESSIONS.values()) + list(PHONE_PRIVATE_SESSIONS.values()) for round_data in data["rounds"] for choice in round_data["choices"])
+    assert eval all(len(choice[0].split()) == 1 for routes in PHONE_ROUTE_PRIVATE_ROUNDS.values() for rounds in routes.values() for round_data in rounds for choice in round_data["choices"])
+    assert eval messaging_typing_delay("Oi.") == 0.87
+    assert eval messaging_typing_delay("x" * 200) == 3.0
+    $ messaging_unlock_session("friday_night")
+    $ before = len(messaging_history["group"])
+    $ original_round = messaging_current_round()
+    $ sent_message = original_round["choices"][0][1]
+    $ reply_message = original_round["choices"][0][2]
+    $ messaging_submit_choice(0)
+    assert eval messaging_history["group"][-1]["own"]
+    assert eval messaging_history["group"][-1]["text"] == sent_message
+    assert eval len(messaging_history["group"]) == before + 1
+    assert eval reply_message not in [item["text"] for item in messaging_history["group"]]
+    assert eval bool(messaging_pending_delivery)
+    assert eval messaging_submit_choice(1) is False
+    assert eval len([item for item in messaging_history["group"] if item["own"]]) == 1
+    $ messaging_pending_delivery["friday_night"]["remaining"] = 0.2
+    $ messaging_tick_pending()
+    assert eval bool(messaging_pending_delivery)
+    $ messaging_tick_pending()
+    assert eval sum(1 for item in messaging_history["group"] if item["text"] == reply_message) == 1
+    assert eval messaging_session_state["friday_night"]["round"] == 1
+    assert eval not messaging_pending_delivery

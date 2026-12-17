@@ -1,5 +1,5 @@
 screen phone_shortcut():
-    if phone_opened and not renpy.get_screen("save") and not renpy.get_screen("load"):
+    if phone_opened and not renpy.get_screen("phone") and not renpy.get_screen("save") and not renpy.get_screen("load"):
         key "K_ESCAPE" action (Function(phone_back) if len(phone_nav) > 1 else [Function(phone_close), Hide("phone"), Return()])
     if phone_available:
         key "K_TAB" action [SetVariable("phone_used_today", True), Function(phone_launch), Call("phone_overlay_flow")]
@@ -16,11 +16,11 @@ screen quick_menu():
 
 transform phone_scene_motion:
     on show:
-        alpha 0.0
-        zoom 1.035
+        alpha (1.0 if persistent.reduce_motion else 0.0)
+        zoom (1.0 if persistent.reduce_motion else 1.035)
         ease 0.4 alpha 1.0 zoom 1.0
     yoffset 0
-    linear 0.9 yoffset 1
+    linear 0.9 yoffset (0 if persistent.reduce_motion else 1)
     linear 0.9 yoffset 0
     repeat
 
@@ -41,6 +41,7 @@ screen phone():
     $ pw, ph = int(sw * rw) + 16, int(sh * rh) + 16
     $ colors = PHONE_VISUAL["colors"]
     $ phone_page = phone_nav[-1] if phone_nav else "home"
+    timer 0.1 action Function(messaging_tick_pending) repeat True modal False id "messaging_delivery_clock"
 
     fixed:
         xysize (sw, sh)
@@ -273,6 +274,7 @@ screen messaging_app(view_w, view_h):
         $ info = PHONE_CONTACT_INFO.get(conv, {"name": conv})
         $ history = messaging_history.get(conv, [])
         $ conversation_session = messaging_session_for_conversation(conv)
+        $ pending_message = messaging_pending_delivery.get(conversation_session) if conversation_session else None
         $ current = messaging_current_round(conversation_session) if conversation_session else None
         $ chat_header_height = msg_px(view_h, "chat_header")
         $ back_width = msg_px(view_w, "header_button")
@@ -340,8 +342,10 @@ screen messaging_app(view_w, view_h):
                     for i, item in enumerate(history):
                         $ show_avatar = (i == 0 or history[i - 1]["own"] or history[i - 1]["sender"] != item["sender"])
                         use msg_chat_bubble(item["sender"], item["text"], item["time"], item["own"], conv, show_avatar, view_w, view_h)
+                    if pending_message and pending_message["conversation"] == conv:
+                        use msg_typing_indicator(pending_message["responder"], view_w, view_h)
             if conversation_session:
-                if current:
+                if current and not messaging_pending_delivery:
                     frame:
                         xfill True
                         ysize reply_height
@@ -364,6 +368,20 @@ screen messaging_app(view_w, view_h):
                                     text option[0] size msg_font(view_w, "choice") font MSG_UI_CONFIG["font"] color c["primary"] hover_color c["primary"] xalign 0.5 yalign 0.5 text_align 0.5
             if conv in ("blonde", "gothic", "popular") and conv not in messaging_contacts:
                 textbutton "Adicionar contato" action Function(messaging_add_contact, conv) style "msg_header_button" xfill True id "msg_add_open_contact"
+
+screen msg_typing_indicator(sender, view_w, view_h):
+    default typing_phase = 0
+    $ sender_id = msg_contact_id_for_sender(sender)
+    $ c = MSG_UI_CONFIG["colors"]
+    $ sender_color = c["nanami"] if sender_id == "blonde" else c["akari"] if sender_id == "popular" else c["rei"] if sender_id == "gothic" else c["secondary"]
+    $ typing_dots = "..." if persistent.reduce_motion else "." * (typing_phase + 1)
+    if not persistent.reduce_motion:
+        timer 0.27 repeat True action SetScreenVariable("typing_phase", (typing_phase + 1) % 3) modal False
+    hbox:
+        xfill True
+        spacing msg_px(view_w, "page_pad") // 2
+        null width msg_px(view_w, "chat_margin") + msg_px(view_w, "chat_avatar") + msg_px(view_w, "page_pad") // 2
+        text "[sender] está digitando[typing_dots]" size msg_font(view_w, "name") font MSG_UI_CONFIG["font"] color sender_color
 
 screen msg_conversation_row(contact, view_w, view_h):
     $ c = MSG_UI_CONFIG["colors"]
@@ -435,7 +453,7 @@ screen msg_chat_bubble(sender, message, time, own, conversation, show_avatar, vi
                 vbox:
                     xfill True
                     spacing 2
-                    text msg_clean_text(sender, message) size msg_font(view_w, "body") font MSG_UI_CONFIG["font"] color c["primary"] xmaximum int(max_width - 2 * msg_px(view_w, "bubble_pad_x"))
+                    text msg_display_text(sender, message, own) size msg_font(view_w, "body") font MSG_UI_CONFIG["font"] color c["primary"] xmaximum int(max_width - 2 * msg_px(view_w, "bubble_pad_x"))
                     text time size msg_font(view_w, "time") font MSG_UI_CONFIG["font"] color "#D9E2FF" xalign 1.0
         else:
             null width msg_px(view_w, "chat_margin")
@@ -458,7 +476,7 @@ screen msg_chat_bubble(sender, message, time, own, conversation, show_avatar, vi
                     vbox:
                         xfill True
                         spacing 2
-                        text msg_clean_text(sender, message) size msg_font(view_w, "body") font MSG_UI_CONFIG["font"] color c["primary"] xmaximum int(max_width - 2 * msg_px(view_w, "bubble_pad_x"))
+                        text msg_display_text(sender, message, own) size msg_font(view_w, "body") font MSG_UI_CONFIG["font"] color c["primary"] xmaximum int(max_width - 2 * msg_px(view_w, "bubble_pad_x"))
                         text time size msg_font(view_w, "time") font MSG_UI_CONFIG["font"] color c["secondary"] xalign 1.0
             null width 0 xfill True
 

@@ -14,6 +14,7 @@ default messaging_activity = {}
 default messaging_activity_counter = 0
 default messaging_active_window = None
 default messaging_narrative_time = "09:17"
+default messaging_pending_delivery = {}
 
 define PHONE_CONTACT_INFO = {
     "popular": {"name": "Akari", "number": "090-4102-1706"},
@@ -156,6 +157,50 @@ define PHONE_ROUTE_PRIVATE_ROUNDS = {
 }
 
 init python:
+    def _messaging_extra_rounds(kind, target=None):
+        if target == "blonde":
+            name, scores = "Nanami", ((2,0,0), (1,0,0), (2,0,0))
+        elif target == "popular":
+            name, scores = "Akari", ((0,2,0), (0,1,0), (0,2,0))
+        elif target == "gothic":
+            name, scores = "Rei", ((0,0,2), (0,0,1), (0,0,2))
+        else:
+            name, scores = "Akari", ((1,1,0), (0,1,1), (1,0,1))
+        incoming = "Ainda estou pensando no que falta para o projeto. O que você acha?"
+        if kind == "private":
+            incoming = "Posso te perguntar uma coisa? Como você costuma organizar as ideias?"
+        rounds = []
+        for prompt, labels, messages, replies in (
+            (incoming,
+             ("Rascunho", "Conversa", "Pausa"),
+             ("Podemos anotar as ideias e escolher com calma.", "Prefiro ouvir o que cada pessoa pensou.", "Não precisamos resolver tudo nesta noite."),
+             ("Boa ideia. Assim ninguém precisa decidir correndo.", "Gosto de poder explicar meu lado também.", "É bom lembrar que ainda temos tempo.")),
+            ("Obrigada por conversar comigo. Tem algo que você gostaria de acrescentar?",
+             ("Apoio", "Detalhe", "Depois"),
+             ("Pode contar comigo para revisar o que faltar.", "Quero guardar essa conversa como parte do dia.", "A gente pode continuar quando for melhor."),
+             ("Obrigada. Saber disso já ajuda.", "Foi um dia que vale a pena lembrar.", "Combinado. Sem pressa."))):
+            rounds.append({"incoming": [(name if kind != "route" else "route", prompt)],
+                "choices": [(labels[i], messages[i], "%s: %s" % (name, replies[i]), scores[i]) for i in range(3)]})
+        return rounds
+
+    for _session_id, _data in PHONE_MESSAGE_SESSIONS.items():
+        if _session_id not in ("friday_night", "saturday_night", "next_saturday_night"):
+            _data["rounds"].extend(_messaging_extra_rounds(_data.get("conversation")))
+    for _session_id, _data in PHONE_PRIVATE_SESSIONS.items():
+        _data["rounds"].extend(_messaging_extra_rounds("private", _data.get("target")))
+    for _session_id, _routes in PHONE_ROUTE_PRIVATE_ROUNDS.items():
+        for _route, _rounds in _routes.items():
+            _rounds.extend(_messaging_extra_rounds("route", _route))
+    for _session_id in ("saturday_night", "next_saturday_night"):
+        PHONE_MESSAGE_SESSIONS[_session_id]["rounds"].extend(_messaging_extra_rounds("route"))
+    for _session in list(PHONE_MESSAGE_SESSIONS.values()) + list(PHONE_PRIVATE_SESSIONS.values()):
+        for _round in _session.get("rounds", []):
+            _round["choices"] = [(str(choice[0]).split()[0],) + tuple(choice[1:]) for choice in _round["choices"]]
+    for _routes in PHONE_ROUTE_PRIVATE_ROUNDS.values():
+        for _rounds in _routes.values():
+            for _round in _rounds:
+                _round["choices"] = [(str(choice[0]).split()[0],) + tuple(choice[1:]) for choice in _round["choices"]]
+
     def messaging_session_data(session_id):
         if session_id in PHONE_PRIVATE_SESSIONS:
             return PHONE_PRIVATE_SESSIONS[session_id]
@@ -169,13 +214,18 @@ init python:
         return {"round": 0, "seeded": [], "complete": False,
                 "score": {"blonde": 0, "popular": 0, "gothic": 0}, "minute_offset": 0}
 
+    def messaging_typing_delay(message):
+        return round(min(3.0, max(0.8, 0.8 + len(str(message)) / 45.0)), 2)
+
     def messaging_migrate_state():
         global messaging_contacts, messaging_history, messaging_unread
         global messaging_activity, messaging_activity_counter
+        global messaging_pending_delivery
         messaging_contacts = messaging_contacts or ["popular", "group", "mother", "friend"]
         messaging_history = messaging_history or {}
         messaging_unread = messaging_unread or {}
         messaging_activity = messaging_activity or {}
+        messaging_pending_delivery = messaging_pending_delivery or {}
         messaging_activity_counter = max([int(messaging_activity_counter)] + [int(value) for value in messaging_activity.values()])
         for conversation in messaging_history:
             messaging_unread[conversation] = max(0, int(messaging_unread.get(conversation, 0)))
@@ -331,6 +381,8 @@ init python:
 
     def messaging_seed_current_round(session_id=None):
         session_id = session_id or messaging_active_session
+        if session_id in messaging_pending_delivery:
+            return
         current = messaging_current_round(session_id)
         if current is None:
             return
@@ -348,14 +400,16 @@ init python:
     def messaging_submit_choice(option_index, session_id=None):
         global messaging_active_session, messaging_tutorial_done, route_choice, phone_available, phone_used_today
         session_id = session_id or messaging_active_session
+        if messaging_pending_delivery:
+            return False
         current = messaging_current_round(session_id)
         if current is None or option_index not in (0, 1, 2):
             return
         state = messaging_session_state[session_id]
         data = messaging_session_data(session_id)
-        word, sent, reply, scores = current["choices"][option_index]
+        _, sent, reply, scores = current["choices"][option_index]
         conversation = messaging_session_conversation(session_id)
-        messaging_append(conversation, protagonist_name, "%s — %s" % (word, sent), True, session_id=session_id)
+        messaging_append(conversation, protagonist_name, sent, True, session_id=session_id)
         if session_id == "tutorial":
             responder = ("Nanami", "Akari", "Rei")[option_index]
         elif data.get("conversation") == "route":
@@ -364,7 +418,10 @@ init python:
             responder = PHONE_CONTACT_INFO[data["target"]]["name"]
         else:
             responder = ("Nanami", "Akari", "Rei")[max(range(3), key=lambda i: scores[i])]
-        messaging_append(conversation, responder, reply, session_id=session_id)
+        messaging_pending_delivery[session_id] = {
+            "conversation": conversation, "responder": responder, "reply": reply,
+            "delay": messaging_typing_delay(reply), "remaining": messaging_typing_delay(reply),
+        }
 
         if data.get("conversation") == "group":
             for route, amount in zip(("blonde", "popular", "gothic"), scores):
@@ -377,6 +434,29 @@ init python:
         for i, route in enumerate(("blonde", "popular", "gothic")):
             state["score"][route] += scores[i]
         state["last_choice"] = option_index
+        if renpy.get_screen("phone") is not None:
+            renpy.restart_interaction()
+        return True
+
+    def messaging_tick_pending():
+        if not messaging_pending_delivery:
+            return
+        session_id = next(iter(messaging_pending_delivery))
+        pending = messaging_pending_delivery[session_id]
+        pending["remaining"] = max(0.0, float(pending.get("remaining", pending["delay"])) - 0.1)
+        if pending["remaining"] <= 0:
+            return messaging_deliver_pending(session_id)
+
+    def messaging_deliver_pending(session_id=None):
+        global messaging_active_session, messaging_tutorial_done, phone_available, phone_used_today
+        if not messaging_pending_delivery:
+            return False
+        session_id = session_id or next(iter(messaging_pending_delivery))
+        pending = messaging_pending_delivery.pop(session_id, None)
+        if not pending:
+            return False
+        messaging_append(pending["conversation"], pending["responder"], pending["reply"], session_id=session_id)
+        state = messaging_session_state[session_id]
         state["round"] += 1
         if state["round"] >= len(messaging_session_rounds(session_id)):
             state["complete"] = True
@@ -384,12 +464,16 @@ init python:
                 messaging_tutorial_done = True
             elif session_id == "friday_night":
                 messaging_finish_friday()
-            messaging_active_session = None
+            if messaging_active_session == session_id:
+                messaging_active_session = None
             if messaging_active_window and messaging_window_complete(messaging_active_window):
                 phone_available = False
                 phone_used_today = True
         else:
             messaging_seed_current_round(session_id)
+        if renpy.get_screen("phone") is not None:
+            renpy.restart_interaction()
+        return True
 
     def messaging_finish_friday():
         global route_choice, messaging_last_tie_break, messaging_active_session

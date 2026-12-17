@@ -104,6 +104,12 @@ init python:
             return message[len(prefix):].lstrip()
         return message
 
+    def msg_display_text(sender, message, own=False):
+        message = msg_clean_text(sender, message)
+        if own and " — " in message:
+            return message.split(" — ", 1)[1]
+        return message
+
 style msg_header_button:
     padding (4, 2)
     background None

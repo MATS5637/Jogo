@@ -1,3 +1,9 @@
+init python:
+    def act_a_saturday_route(route):
+        return {"blonde": ("library", "blonde"),
+                "popular": ("shop", "popular"),
+                "gothic": ("game_shop", "gothic")}.get(route, ("game_shop", "gothic"))
+
 label act_a_intro:
     $ story_checkpoint = "trabalho-apresentado"
     c "Antes de liberarem vocês: os grupos do projeto já estão definidos. A apresentação fica para a semana que vem."
@@ -83,54 +89,31 @@ label act_a_night_messages:
 
 label act_a_route_choice:
     $ story_checkpoint = "aproximacao-escolhida"
-    show screen painted_scene("hallway", "S?BADO ? MANH?")
-    "No dia seguinte, voc? encontrou a garota que tinha chamado para combinar o passeio. A conversa da noite anterior j? tinha deixado o convite no ar."
-    if route_choice == "blonde":
-        show screen cast_portraits(["blonde"])
-        l "Se ainda estiver de p?, podemos procurar refer?ncias para o trabalho."
-        p "Claro. Vai ser bom ver seus desenhos quando voc? estiver pronta."
-    elif route_choice == "popular":
-        show screen cast_portraits(["popular"])
-        v "Ainda vale o plano da papelaria. Eu fiz uma lista curta desta vez."
-        p "Ent?o vamos conferir juntos."
-    else:
-        show screen cast_portraits(["gothic"])
-        g "A loja de jogos abre daqui a pouco. Voc? ainda pode desistir."
-        p "N?o parece que eu v? desistir."
-    hide screen cast_portraits
     return
 
 label act_a_saturday:
     $ story_day = "sábado"
     $ phone_used_today = False
     $ phone_available = False
-    $ story_checkpoint = "compra-de-materiais"
-    show screen painted_scene("store", "SÁBADO · 11:06")
-    "No sábado, os quatro se encontraram na loja de materiais. A lista compartilhada já tinha sido editada tantas vezes que ninguém lembrava qual era a versão final."
-    show screen cast_portraits(["blonde", "popular", "gothic"])
-    v "A lista está no grupo. Marquei o que já encontramos."
-    g "Pelo menos temos uma versão que todo mundo consegue ler."
-    l "Eu posso marcar os itens que já encontramos. Assim ninguém compra duas vezes."
-    v "Boa. E depois podemos tirar uma foto com o carrinho. Só se todo mundo quiser."
-    p "Acho que estamos avançando."
-    "Entre prateleiras, a tarefa pareceu menos uma obrigação. Cada um encontrou algo para fazer, e ninguém precisou fingir que sabia exatamente qual era o plano."
+    $ story_checkpoint = "passeio-de-sabado"
+    $ saturday_background, saturday_person = act_a_saturday_route(route_choice)
     if route_choice == "blonde":
-        show screen painted_scene("library", "SÁBADO · MAIS TARDE · DESTINO PROVISÓRIO")
-        show screen cast_portraits(["blonde"])
+        show screen painted_scene(saturday_background, "SÁBADO · 11:06")
+        show screen cast_portraits([saturday_person])
         l "A biblioteca fica no caminho. Se você não estiver com pressa… posso procurar umas referências para os desenhos do trabalho."
         p "Claro. A gente pode olhar com calma."
         "Ela abriu o caderno numa página de esboços, mas deixou que você escolhesse se queria ver."
     elif route_choice == "popular":
-        show screen painted_scene("shop", "SÁBADO · MAIS TARDE · PASSEIO PROVISÓRIO")
-        show screen cast_portraits(["popular"])
-        v "Tem uma loja de maquiagem por aqui. Eu queria passar para buscar uma coisa. Quer vir comigo?"
+        show screen painted_scene(saturday_background, "SÁBADO · 11:06")
+        show screen cast_portraits([saturday_person])
+        v "Ainda vale o plano da papelaria. Quer passar comigo também na loja de maquiagem?"
         p "Vamos. Depois você me conta como escolhe o que usa."
         v "Fechado. E sem fotos sem permissão, combinado? Hoje eu estou escolhendo o ângulo."
         "Ela riu e guardou o celular antes de entrar."
     else:
-        show screen painted_scene("game_shop", "SÁBADO · MAIS TARDE · PASSEIO PROVISÓRIO")
-        show screen cast_portraits(["gothic"])
-        g "A loja de jogos fica duas quadras daqui. Vou só olhar uma coisa."
+        show screen painted_scene(saturday_background, "SÁBADO · 11:06")
+        show screen cast_portraits([saturday_person])
+        g "A loja de jogos fica a duas quadras. Vou só olhar uma coisa."
         p "Posso ir junto?"
         g "Pode. Mas se você recomendar um jogo que nunca terminou, vou saber."
         "A conversa foi de jogos antigos a controles quebrados, sem pressa de preencher cada silêncio."
@@ -143,16 +126,9 @@ label act_a_demo_end:
     $ ending_demo_seen = True
     $ story_checkpoint = "fim-da-demonstracao"
     show screen painted_scene("courtyard", "SÁBADO · 16:42")
-    "Na volta, o grupo ainda discutia o trabalho. A próxima semana parecia cheia, mas administrável."
-    v "Na segunda mando minhas ideias para o grupo antes do almoço."
-    p "Vou cobrar, então."
-    g "Com horário e tudo?"
-    v "Com horário e foto, se você permitir."
-    l "Eu gostei de hoje. Foi bom não precisar decidir tudo de uma vez."
-    p "A gente vai ajustando. Até segunda, então."
-    "A despedida aconteceu entre planos para a semana e a luz morna do fim de tarde."
+    "O passeio terminou no fim da tarde. Cada uma seguiu seu caminho, e você voltou para casa pensando no que tinham conversado."
     show screen painted_scene("bedroom", "SÁBADO · 21:08")
-    "Em casa, depois de um banho e de alguma coisa para comer, você finalmente se sentou. Uma mensagem privada chegou no celular."
+    "Depois de um banho e de alguma coisa para comer, você finalmente se sentou. Uma mensagem privada chegou no celular."
     $ messaging_schedule_hook("saturday_night")
     $ messaging_selected_conversation = route_choice
     $ phone_launch()
@@ -162,7 +138,6 @@ label act_a_demo_end:
     "Demonstração do Ato A concluída."
     $ ending_demo_seen = True
     return
-
 label act_a_followup_messages:
     $ story_checkpoint = "mensagens-semana-seguinte"
     $ phone_available = False

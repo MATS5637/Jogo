@@ -19,6 +19,11 @@ init -10 python:
 
     SCENE_SPRITES = {"blonde": "nanami", "popular": "akari", "gothic": "rei"}
     SCENE_DEFAULT_X = {"blonde": 0.20, "popular": 0.50, "gothic": 0.80}
+    def scene_character_callback(person):
+        def callback(event, interact=True, **kwargs):
+            if event == "show":
+                renpy.store.scene_speaking_person = person
+        return callback
 
     def scene_context(people):
         # Reutiliza o mesmo posicionamento sempre que o elenco for o mesmo,
@@ -51,4 +56,4 @@ init -10 python:
         return result
 
     def scene_draw_order(people, layout, speaker=None):
-        return sorted(people, key=lambda person: (layout[person]["z"], person == speaker))
+        return sorted(people, key=lambda person: (person == speaker, layout[person]["z"]))
