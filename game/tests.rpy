@@ -1,60 +1,90 @@
-﻿## Fluxo curto de regressão da escolha de rota e dos três aplicativos.
-## Execute no SDK: python.exe renpy.py <projeto> test routes_and_phone
+﻿## Tests for the saveable messaging system.
 init python:
     _test.timeout = 20.0
 
-testcase route_blonde:
-    click text "NOVO JOGO"
-    skip until screen "choice" timeout 30.0
-    click text "Perguntar à garota loira sobre o caderno"
-    skip until screen "phone" timeout 30.0
-    assert eval affection_blonde == 1
-    assert eval affection_popular == 0 and affection_gothic == 0
-    click id "phone_msg"
-    assert eval phone_app == "MSG"
-    assert eval phone_tab == "group"
-    click id "phone_gallery"
-    assert eval phone_app == "Galeria"
-    click text "Caderno aberto"
-    assert eval gallery_selection == 0
-    click text "‹ Todas as imagens"
-    click id "phone_music"
-    assert eval phone_app == "Músicas"
-    click id "phone_close" until not screen "phone"
-    advance until screen "choice" timeout 30.0
-    assert screen "choice"
-    click text "Acompanhar a garota loira até a saída"
+testcase messaging_contacts_and_tutorial:
+    $ protagonist_name = "Teste"
+    $ messaging_initialized = False
+    $ messaging_contacts = []
+    $ messaging_history = {}
+    $ messaging_unread = {}
+    $ messaging_added_contacts = []
+    $ messaging_session_state = {}
+    $ messaging_active_session = None
+    $ messaging_tutorial_done = False
+    $ affection_blonde = 4
+    $ affection_popular = 3
+    $ affection_gothic = 2
+    $ protagonist_tone = 7
+    $ messaging_initialize()
+    assert eval messaging_contacts == ["popular", "group", "mother", "friend"]
+    assert eval "blonde" not in messaging_contacts and "gothic" not in messaging_contacts
+    assert eval len(messaging_history["group"]) >= 3
+    assert eval all(item["own"] for item in messaging_history["mother"] + messaging_history["friend"])
+    assert eval len(PHONE_CONTACT_INFO["blonde"]["number"]) > 0 and len(PHONE_CONTACT_INFO["gothic"]["number"]) > 0
+    $ messaging_add_contact("blonde")
+    $ messaging_add_contact("gothic")
+    assert eval "blonde" in messaging_contacts and "gothic" in messaging_contacts
+    $ messaging_begin_tutorial()
+    assert eval len(messaging_current_round()["choices"]) == 3
+    $ messaging_submit_choice(0)
+    assert eval messaging_tutorial_done
+    assert eval (affection_blonde, affection_popular, affection_gothic) == (4, 3, 2)
+    assert eval protagonist_tone == 7
+
+testcase messaging_six_round_route:
+    $ protagonist_name = "Teste"
+    $ messaging_initialized = False
+    $ messaging_contacts = []
+    $ messaging_history = {}
+    $ messaging_unread = {}
+    $ messaging_session_state = {}
+    $ messaging_unlocked_sessions = []
+    $ messaging_active_session = None
+    $ messaging_tutorial_done = True
+    $ affection_blonde = 0
+    $ affection_popular = 0
+    $ affection_gothic = 0
+    $ protagonist_tone = 9
+    $ messaging_initialize()
+    $ messaging_unlock_session("friday_night")
+    assert eval len(messaging_current_round()["choices"]) == 3
+    assert eval len(PHONE_MESSAGE_SESSIONS["friday_night"]["rounds"]) == 6
+    $ messaging_submit_choice(0)
+    assert eval len(messaging_current_round()["choices"]) == 3
+    $ messaging_submit_choice(0)
+    $ messaging_submit_choice(0)
+    $ messaging_submit_choice(0)
+    $ messaging_submit_choice(0)
+    $ messaging_submit_choice(0)
+    assert eval messaging_session_state["friday_night"]["complete"]
     assert eval route_choice == "blonde"
-    skip until label "act_a_saturday" timeout 30.0
-    assert eval affection_blonde == 2
+    assert eval len([item for item in messaging_history["group"] if item["own"]]) == 6
+    assert eval protagonist_tone == 9
+    assert eval "blonde" not in messaging_contacts and "blonde" in messaging_history
 
-testcase route_popular:
-    run MainMenu(confirm=False)
-    click text "NOVO JOGO"
-    skip until screen "choice" timeout 30.0
-    click text "Agradecer à garota popular por organizar o grupo"
-    skip until screen "phone" timeout 30.0
-    click id "phone_close" until not screen "phone"
-    advance until screen "choice" timeout 30.0
-    assert screen "choice"
-    click text "Ajudar a garota popular a registrar o grupo"
-    assert eval route_choice == "popular"
-    skip until label "act_a_saturday" timeout 30.0
-    assert eval affection_popular == 2
-
-testcase route_gothic:
-    run MainMenu(confirm=False)
-    click text "NOVO JOGO"
-    skip until screen "choice" timeout 30.0
-    click text "Perguntar à garota gótica que jogo está ouvindo"
-    skip until screen "phone" timeout 30.0
-    click id "phone_close" until not screen "phone"
-    advance until screen "choice" timeout 30.0
-    assert screen "choice"
-    click text "Perguntar à garota gótica sobre a música"
-    assert eval route_choice == "gothic"
-    skip until label "act_a_saturday" timeout 30.0
-    assert eval affection_gothic == 2
+testcase messaging_resume_and_future_hooks:
+    $ protagonist_name = "Teste"
+    $ messaging_initialized = False
+    $ messaging_contacts = []
+    $ messaging_history = {}
+    $ messaging_unread = {}
+    $ messaging_session_state = {}
+    $ messaging_unlocked_sessions = []
+    $ messaging_active_session = None
+    $ messaging_tutorial_done = True
+    $ route_choice = "popular"
+    $ messaging_initialize()
+    $ messaging_unlock_session("saturday_night")
+    assert eval len(messaging_current_round()["choices"]) == 3
+    $ messaging_submit_choice(1)
+    $ messaging_active_session = None
+    $ messaging_unlock_session("saturday_night")
+    assert eval messaging_session_state["saturday_night"]["round"] == 1
+    assert eval messaging_current_round() is not None
+    assert eval messaging_schedule_hook("tuesday_night")
+    assert eval len(messaging_current_round()["choices"]) == 3
+    assert eval not messaging_schedule_hook("sunday_morning")
 
 testcase scene_layouts_load:
     click text "NOVO JOGO"
@@ -111,4 +141,80 @@ testcase title_menu_space_confirmation:
     assert screen "preferences"
     keysym "K_ESCAPE"
     assert screen "main_menu"
+
+testcase phone_home_and_messages_render:
+    $ messaging_initialized = False
+    $ messaging_contacts = []
+    $ messaging_history = {}
+    $ messaging_unread = {}
+    $ messaging_session_state = {}
+    $ messaging_active_session = None
+    $ messaging_tutorial_done = False
+    $ messaging_selected_conversation = "list"
+    $ phone_nav = ["home"]
+    $ phone_chat_atual = None
+    $ phone_opened = False
+    $ phone_launch()
+    run Call("phone_overlay_flow")
+    assert screen "phone"
+    assert eval phone_nav == ["home"]
+    pause 0.6
+    screenshot "phone-home.png"
+    click id "phone_msg"
+    assert eval phone_app == "MSG"
+    assert eval phone_nav == ["home", "messages"]
+    screenshot "phone-messages.png"
+    click id "messaging_open_group"
+    screenshot "phone-tutorial.png"
+    assert eval messaging_selected_conversation == "group"
+    assert eval phone_nav == ["home", "messages", "chat"]
+    assert eval len(messaging_current_round()["choices"]) == 3
+    keysym "K_ESCAPE"
+    assert eval phone_nav[-1] == "messages"
+    click id "messaging_open_group"
+    assert eval phone_nav[-1] == "chat"
+    assert eval "blonde" not in messaging_contacts and "gothic" not in messaging_contacts
+    click id "msg_group_details"
+    assert eval phone_nav[-1] == "group_details"
+    assert eval phone_nav[-2] == "chat" and phone_chat_atual == "group"
+    click id "msg_add_blonde"
+    click id "msg_add_gothic"
+    assert eval "blonde" in messaging_contacts and "gothic" in messaging_contacts
+    click id "phone_back"
+    assert eval phone_nav[-1] == "chat"
+    click id "phone_back"
+    assert eval phone_nav[-1] == "messages"
+    assert eval len(messaging_current_round()["choices"]) == 3
+    click id "messaging_open_blonde"
+    assert eval messaging_selected_conversation == "blonde"
+    click id "phone_back"
+    click id "messaging_open_group"
+    screenshot "phone-tutorial.png"
+    $ affection_blonde = 4
+    $ affection_popular = 3
+    $ affection_gothic = 2
+    $ protagonist_tone = 7
+    click id "message_choice_0"
+    assert eval messaging_tutorial_done
+    assert eval (affection_blonde, affection_popular, affection_gothic, protagonist_tone) == (4, 3, 2, 7)
+    click id "phone_back"
+    click id "phone_back"
+    assert eval phone_nav == ["home"]
+    click id "phone_gallery"
+    assert eval phone_nav[-1] == "Galeria"
+    click id "phone_back"
+    assert eval phone_nav == ["home"]
+    keysym "K_ESCAPE"
+    assert not screen "phone"
+
+testcase phone_external_close:
+    $ phone_launch()
+    run Call("phone_overlay_flow")
+    assert screen "phone"
+    pause 0.6
+    click id "phone_external_close"
+    assert eval not phone_opened
+    assert not screen "phone"
+
+
 

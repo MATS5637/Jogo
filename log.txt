@@ -1,51 +1,40 @@
-2026-12-15 15:01:31 UTC
+2026-12-16 17:44:27 UTC
 Windows-11-10.0.26300-SP0
 Ren'Py 8.6.2.26112614
 
-Early init took 62 ms
-Loading error handling took 21 ms
-Loading script took 92 ms
-Loading save slot metadata took 20 ms
+Early init took 72 ms
+Loading error handling took 24 ms
+Loading script took 99 ms
+Loading save slot metadata took 24 ms
 Loading persistent took 1 ms
-Running init code took 38 ms
-Loading analysis data took 6 ms
-Analyze and compile ATL took 1 ms
-Reloading save slot metadata took 5 ms
-Dump and make backups took 28 ms
-Cleaning cache took 0 ms
+Running init code took 39 ms
+Loading analysis data took 9 ms
+Analyze and compile ATL took 2 ms
+Reloading save slot metadata took 1 ms
+Dump and make backups took 0 ms
+Cleaning cache took 1 ms
 Making clean stores took 0 ms
 Initial gc took 34 ms
 nvdrs: Loaded, about to disable thread optimizations.
 nvdrs: b"Couldn't load nvlib." (can be ignored)
 Creating interface object took 1 ms
 Init translation took 0 ms
-Cleaning stores took 0 ms
-Load screen analysis took 10 ms
+Cleaning stores took 1 ms
+Load screen analysis took 8 ms
 Analyze screens took 1 ms
 Save screen analysis took 0 ms
 Save pyanalysis took 0 ms
 Save bytecode took 0 ms
-Running _start took 2 ms
-Interface start took 961 ms
+﻿Ren'Py 8.6.2.26112614 lint report, generated at: Wed Dec 16 14:44:27 2026
 
-Initializing gl2 renderer:
-primary display bounds: (0, 0, 1920, 1080)
-swap interval: 1 frames
-Requesting OpenGL 3.3.
-Windowed mode.
-Vendor: 'Intel'
-Renderer: 'Intel(R) UHD Graphics'
-Version: '3.3.0 - Build 32.0.101.7076'
-Shading language version: '3.30 - Build 32.0.101.7076'
-Display Info: <Info({'bitsize': 32, 'bytesize': 4, 'masks': (16711680, 65280, 255, 0), 'shifts': (16, 8, 0, 0), 'losses': (0, 0, 0, 8), 'current_w': 1920, 'current_h': 1080, 'refresh_rate': 60.029998779296875, 'hw': False, 'wm': True, 'video_mem': 268435456, 'blit_hw': False, 'blit_hw_CC': False, 'blit_hw_A': False, 'blit_sw': False, 'blit_sw_CC': False, 'blit_sw_A': False})>
-Emitting shaders as GLSL 330.
-Screen sizes: virtual=(1280, 720) physical=(1218, 685) drawable=(1218, 685)
-Maximum texture size: 4096x4096
-Cleaning stores took 0 ms
-Load screen analysis took 13 ms
-Analyze screens took 0 ms
-Running _start took 4 ms
-Cleaning stores took 0 ms
-Load screen analysis took 6 ms
-Analyze screens took 0 ms
-Running _start took 2 ms
+
+Statistics:
+
+The game contains 78 dialogue blocks, containing 951 words and 5,462
+characters, for an average of 12.2 words and 70 characters per block.
+
+The game contains 1 menus, 4 images, and 31 screens.
+
+
+Lint is not a substitute for thorough testing. Remember to update Ren'Py
+before releasing. New releases fix bugs and improve compatibility.

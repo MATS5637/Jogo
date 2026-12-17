@@ -2,13 +2,9 @@
 errors listed below, and try again.
 
 
-File "game/screens.rpy", line 15: Line is indented, but the preceding ATL statement does not expect a block. Please check this line's indentation. You may have forgotten a colon (:).
-    alpha 1.0
-    ^
-
-File "game/screens.rpy", line 211: 'focused' is not a keyword argument or valid child of the button statement. Did you mean: 'focus'?
-    focused SetScreenVariable("selected_menu", index)
-           ^
+File "game/phone/phone_screens.rpy", line 433: unindent does not match any outer indentation level
+    hbox:
+                    ^
 
 Ren'Py Version: Ren'Py 8.6.2.26112614
-Tue Dec 15 11:20:17 2026
+Wed Dec 16 13:06:40 2026

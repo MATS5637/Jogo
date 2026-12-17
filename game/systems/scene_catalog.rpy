@@ -3,6 +3,7 @@ define SCENE_CATALOG = {
     "classroom": {"title": "Sala de aula · visão geral", "group": "instituicao"},
     "classroom_group": {"title": "Sala de aula · grupo", "group": "instituicao"},
     "hallway": {"title": "Corredor", "group": "instituicao"},
+    "bedroom": {"title": "Quarto do protagonista", "group": "casa"},
     "restroom": {"title": "Banheiro geral", "group": "instituicao"},
     "restroom_cubicle": {"title": "Cabine de banheiro", "group": "instituicao"},
     "courtyard": {"title": "Exterior da instituição", "group": "instituicao"},

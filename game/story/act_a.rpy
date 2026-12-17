@@ -51,46 +51,53 @@ label act_a_first_contact:
 
 label act_a_phone_intro:
     $ story_checkpoint = "celular-desbloqueado"
-    v "Pronto. Criei o grupo. Mandei uma mensagem só para confirmar que todo mundo entrou."
-    $ unread_messages = 2
-    "O celular vibrou uma vez. O grupo novo apareceu no topo da tela."
-    "Para a demonstração do grupo, você confere a conversa no celular."
+    v "Antes de criar o grupo, me passa seu n?mero? ? s? para o projeto."
+    p "Pode salvar este: 090-0000-0317. ? fict?cio, claro."
+    v "Salvei. Mandei uma mensagem para confirmar e j? criei o grupo com todo mundo."
+    $ messaging_initialize()
+    $ unread_messages = 3
+    "O celular vibrou. Akari apareceu primeiro nos contatos e, logo abaixo, estava o grupo do trabalho."
+    "Na primeira visita ao aplicativo de mensagens, voc? v? uma explica??o curta e faz um teste."
     $ phone_available = False
     $ phone_used_today = True
     $ phone_opened = True
-    call screen phone
+    $ messaging_selected_conversation = "list"
+    while not messaging_tutorial_done:
+        call screen phone
     $ phone_opened = False
-    "A conversa ainda era curta: combinar horário, dividir materiais, e uma discussão séria sobre o nome do grupo."
+    "A conversa ainda era curta: combinar hor?rio, dividir materiais e discutir o nome do grupo."
+    return
+
+label act_a_night_messages:
+    $ story_checkpoint = "mensagens-sexta-noite"
+    $ story_day = "sexta-feira"
+    show screen painted_scene("bedroom", "SEXTA-FEIRA ? 21:08")
+    "Mais tarde, em casa, o grupo continuava ativo. Akari tinha enviado novas mensagens sobre o trabalho."
+    $ messaging_unlock_session("friday_night")
+    $ messaging_selected_conversation = "list"
+    while not messaging_session_state["friday_night"]["complete"]:
+        call screen phone
+    $ phone_available = False
+    "A ?ltima resposta chegou junto de um convite privado para o dia seguinte."
     return
 
 label act_a_route_choice:
     $ story_checkpoint = "aproximacao-escolhida"
-    show screen painted_scene("hallway", "SEXTA-FEIRA · FIM DA AULA")
-    "No corredor, o grupo se desfez aos poucos. As três garotas ficaram perto do mural, ainda conversando sobre o trabalho."
-    menu:
-        "Acompanhar a garota loira até a saída":
-            $ set_main_route("blonde")
-            show screen cast_portraits(["blonde"])
-            p "Você comentou dos desenhos. Se quiser, pode mostrar quando estiver à vontade."
-            l "Obrigada por não pedir para ver agora. Eu… talvez mostre um dos rascunhos depois."
-            $ add_affection("blonde", 1)
-            "Ela caminhou ao seu lado, segurando o caderno com menos força."
-        "Ajudar a garota popular a registrar o grupo":
-            $ set_main_route("popular")
-            show screen cast_portraits(["popular"])
-            v "Foto de equipe antes de todo mundo fugir? Você pode segurar o celular. Eu quero garantir que apareçam todos."
-            p "Você sempre registra tudo?"
-            v "Momentos bons passam rápido. Gosto de poder voltar neles."
-            $ add_affection("popular", 1)
-        "Perguntar à garota gótica sobre a música":
-            $ set_main_route("gothic")
-            show screen cast_portraits(["gothic"])
-            p "Se você me mandar o nome da faixa, eu escuto depois."
-            g "Mando. Só não avalia antes de ouvir inteira."
-            p "Combinado."
-            $ add_affection("gothic", 1)
+    show screen painted_scene("hallway", "S?BADO ? MANH?")
+    "No dia seguinte, voc? encontrou a garota que tinha chamado para combinar o passeio. A conversa da noite anterior j? tinha deixado o convite no ar."
+    if route_choice == "blonde":
+        show screen cast_portraits(["blonde"])
+        l "Se ainda estiver de p?, podemos procurar refer?ncias para o trabalho."
+        p "Claro. Vai ser bom ver seus desenhos quando voc? estiver pronta."
+    elif route_choice == "popular":
+        show screen cast_portraits(["popular"])
+        v "Ainda vale o plano da papelaria. Eu fiz uma lista curta desta vez."
+        p "Ent?o vamos conferir juntos."
+    else:
+        show screen cast_portraits(["gothic"])
+        g "A loja de jogos abre daqui a pouco. Voc? ainda pode desistir."
+        p "N?o parece que eu v? desistir."
     hide screen cast_portraits
-    "As outras duas continuaram trocando ideias sobre o trabalho enquanto vocês se despediam."
     return
 
 label act_a_saturday:
@@ -145,17 +152,13 @@ label act_a_demo_end:
     p "A gente vai ajustando. Até segunda, então."
     "A despedida aconteceu entre planos para a semana e a luz morna do fim de tarde."
     show screen painted_scene("bedroom", "SÁBADO · 21:08")
-    "Em casa, depois de um banho e de alguma coisa para comer, você finalmente se sentou. O grupo ainda estava ativo no computador do celular."
-    $ phone_available = True
-    "Agora, à noite, dá para conferir o celular uma vez antes de dormir."
+    "Em casa, depois de um banho e de alguma coisa para comer, você finalmente se sentou. Uma mensagem privada chegou no celular."
+    $ messaging_unlock_session("saturday_night")
+    $ messaging_selected_conversation = route_choice
+    while not messaging_session_state["saturday_night"]["complete"]:
+        call screen phone
+    $ phone_available = False
     "Demonstração do Ato A concluída."
-    menu:
-        "Abrir o celular" if phone_available and not phone_used_today:
-            $ phone_used_today = True
-            $ phone_available = False
-            call screen phone
-        "Salvar e voltar ao menu":
-            $ renpy.save("demo_checkpoint", "Fim da demonstração")
-            "O progresso foi salvo no slot rápido da demonstração. Você também pode usar ESC para abrir os menus de salvar e carregar."
+    $ ending_demo_seen = True
     return
 

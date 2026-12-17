@@ -36,6 +36,8 @@ screen painted_scene(kind, caption=""):
     }.get(kind, ("#536575", "#d0b787", "#334452"))
     if kind in ("classroom", "classroom_group"):
         add "images/backgrounds/classroom_rain.png" xysize (config.screen_width, config.screen_height)
+    elif kind in PHONE_SCENE_BACKGROUNDS:
+        add PHONE_SCENE_BACKGROUNDS[kind] xysize (config.screen_width, config.screen_height)
     else:
         add Solid(palette[0])
         frame:
@@ -524,4 +526,75 @@ style choice_button:
     color UI_TEXT
     hover_color "#ffffff"
     size 21
+
+style phone_back_button:
+    xsize 27
+    ysize 25
+    padding (1, 0)
+    background Solid("#11132188")
+    hover_background Solid("#6d5b89bb")
+    color "#ffffff"
+    hover_color "#ffffff"
+    size 21
+
+style phone_close_button:
+    xsize 30
+    ysize 26
+    padding (0, 0)
+    background Solid("#15132388")
+    hover_background Solid("#8a5b98dd")
+    font MSG_UI_CONFIG["font"]
+    color "#ffffff"
+    hover_color "#ffffff"
+    size 24
+
+style phone_external_close_button:
+    xsize 48
+    ysize 42
+    padding (0, 0)
+    background Solid("#151323cc")
+    hover_background Solid("#8a5b98ee")
+    color "#ffffff"
+    hover_color "#ffffff"
+    size 18
+
+style phone_external_close_button_text:
+    size 18
+    color "#ffffff"
+    hover_color "#ffffff"
+
+style phone_outer_tool_button:
+    padding (8, 4)
+    background Solid("#151323bb")
+    hover_background Solid("#39324eee")
+    color "#eeeaf5"
+    hover_color "#ffffff"
+    size 12
+
+style phone_outer_tool_button_text:
+    size 12
+    color "#eeeaf5"
+    hover_color "#ffffff"
+
+style phone_inline_button:
+    padding (4, 3)
+    background Solid("#39324e")
+    hover_background Solid("#63527b")
+    color "#f8f1ff"
+    hover_color "#ffffff"
+    size 8
+
+style phone_inline_button_text:
+    size 9
+    color "#f8f1ff"
+    hover_color "#ffffff"
+
+style phone_track_button:
+    xfill True
+    padding (5, 4)
+    background Solid("#27263a")
+    hover_background Solid("#514265")
+    color "#eee7f4"
+    hover_color "#ffffff"
+    size 9
 

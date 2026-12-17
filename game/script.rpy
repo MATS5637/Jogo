@@ -14,12 +14,26 @@ label start:
     $ unlocked_apps = ["MSG", "Galeria", "Músicas"]
     $ unread_messages = 0
     $ phone_app = "home"
+    $ phone_nav = ["home"]
+    $ phone_chat_atual = None
+    $ phone_opened = False
     $ phone_available = False
     $ phone_used_today = False
     $ phone_tab = "group"
     $ gallery_selection = None
     $ route_encountered = False
     $ ending_demo_seen = False
+    $ messaging_initialized = False
+    $ messaging_contacts = []
+    $ messaging_history = {}
+    $ messaging_unread = {}
+    $ messaging_added_contacts = []
+    $ messaging_unlocked_sessions = []
+    $ messaging_session_state = {}
+    $ messaging_active_session = None
+    $ messaging_tutorial_done = False
+    $ messaging_selected_conversation = "list"
+    $ messaging_last_tie_break = None
 
     scene black
     show screen painted_scene("classroom", "SEXTA-FEIRA · 09:17")
@@ -32,6 +46,7 @@ label start:
     call act_a_group
     call act_a_first_contact
     call act_a_phone_intro
+    call act_a_night_messages
     call act_a_route_choice
     call act_a_saturday
     call act_a_demo_end
