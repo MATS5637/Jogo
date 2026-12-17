@@ -34,6 +34,10 @@ label start:
     $ messaging_tutorial_done = False
     $ messaging_selected_conversation = "list"
     $ messaging_last_tie_break = None
+    $ messaging_activity = {}
+    $ messaging_activity_counter = 0
+    $ messaging_active_window = None
+    $ messaging_narrative_time = "09:17"
 
     scene black
     show screen painted_scene("classroom", "SEXTA-FEIRA · 09:17")
@@ -50,5 +54,6 @@ label start:
     call act_a_route_choice
     call act_a_saturday
     call act_a_demo_end
+    call act_a_followup_messages
     return
 

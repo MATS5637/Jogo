@@ -51,21 +51,20 @@ label act_a_first_contact:
 
 label act_a_phone_intro:
     $ story_checkpoint = "celular-desbloqueado"
-    v "Antes de criar o grupo, me passa seu n?mero? ? s? para o projeto."
-    p "Pode salvar este: 090-0000-0317. ? fict?cio, claro."
-    v "Salvei. Mandei uma mensagem para confirmar e j? criei o grupo com todo mundo."
+    v "Antes de criar o grupo, me passa seu número? É só para o projeto."
+    p "Pode salvar este: 090-0000-0317. É fictício, claro."
+    v "Salvei. Mandei uma mensagem para confirmar e já criei o grupo com todo mundo."
     $ messaging_initialize()
-    $ unread_messages = 3
     "O celular vibrou. Akari apareceu primeiro nos contatos e, logo abaixo, estava o grupo do trabalho."
-    "Na primeira visita ao aplicativo de mensagens, voc? v? uma explica??o curta e faz um teste."
+    "Na primeira visita ao aplicativo de mensagens, você vê uma explicação curta e faz um teste."
     $ phone_available = False
     $ phone_used_today = True
     $ phone_opened = True
-    $ messaging_selected_conversation = "list"
+    $ phone_launch()
     while not messaging_tutorial_done:
         call screen phone
     $ phone_opened = False
-    "A conversa ainda era curta: combinar hor?rio, dividir materiais e discutir o nome do grupo."
+    "A conversa ainda era curta: combinar horário, dividir materiais e discutir o nome do grupo."
     return
 
 label act_a_night_messages:
@@ -73,9 +72,10 @@ label act_a_night_messages:
     $ story_day = "sexta-feira"
     show screen painted_scene("bedroom", "SEXTA-FEIRA ? 21:08")
     "Mais tarde, em casa, o grupo continuava ativo. Akari tinha enviado novas mensagens sobre o trabalho."
-    $ messaging_unlock_session("friday_night")
+    $ messaging_schedule_hook("friday_night")
     $ messaging_selected_conversation = "list"
-    while not messaging_session_state["friday_night"]["complete"]:
+    $ phone_launch()
+    while not messaging_window_complete("friday_night"):
         call screen phone
     $ phone_available = False
     "A ?ltima resposta chegou junto de um convite privado para o dia seguinte."
@@ -153,12 +153,63 @@ label act_a_demo_end:
     "A despedida aconteceu entre planos para a semana e a luz morna do fim de tarde."
     show screen painted_scene("bedroom", "SÁBADO · 21:08")
     "Em casa, depois de um banho e de alguma coisa para comer, você finalmente se sentou. Uma mensagem privada chegou no celular."
-    $ messaging_unlock_session("saturday_night")
+    $ messaging_schedule_hook("saturday_night")
     $ messaging_selected_conversation = route_choice
-    while not messaging_session_state["saturday_night"]["complete"]:
+    $ phone_launch()
+    while not messaging_window_complete("saturday_night"):
         call screen phone
     $ phone_available = False
     "Demonstração do Ato A concluída."
     $ ending_demo_seen = True
+    return
+
+label act_a_followup_messages:
+    $ story_checkpoint = "mensagens-semana-seguinte"
+    $ phone_available = False
+    $ phone_used_today = True
+    "Os dias seguintes passaram entre aulas, tarefas pequenas e mensagens que o grupo deixou para depois."
+
+    $ story_day = "terça-feira"
+    show screen painted_scene("bedroom", "TERÇA-FEIRA · 21:12")
+    $ messaging_schedule_hook("tuesday_night")
+    $ phone_launch()
+    call screen phone
+    if not messaging_window_complete("tuesday_night"):
+        "Ainda havia mensagens por responder. Você deixou o celular por perto enquanto a noite avançava."
+    $ phone_available = False
+    $ phone_used_today = True
+
+    $ story_day = "quinta-feira"
+    show screen painted_scene("bedroom", "QUINTA-FEIRA · 20:46")
+    "Na quinta, uma nova notificação apareceu depois que você terminou as tarefas do dia."
+    $ messaging_schedule_hook("thursday_night")
+    $ phone_launch()
+    call screen phone
+    if not messaging_window_complete("thursday_night"):
+        "A conversa podia esperar mais um pouco. Você manteve o celular ao alcance."
+    $ phone_available = False
+    $ phone_used_today = True
+
+    $ story_day = "sexta-feira"
+    show screen painted_scene("bedroom", "SEXTA-FEIRA · 21:16")
+    "Na semana seguinte, o grupo voltou a conferir o material e a organizar o que faltava."
+    $ messaging_schedule_hook("next_friday_night")
+    $ phone_launch()
+    call screen phone
+    if not messaging_window_complete("next_friday_night"):
+        "Algumas mensagens ficaram para depois."
+    $ phone_available = False
+    $ phone_used_today = True
+
+    $ story_day = "sábado"
+    show screen painted_scene("bedroom", "SÁBADO · 21:08")
+    "No sábado à noite, uma conversa privada retomou o assunto no ritmo de vocês."
+    $ messaging_schedule_hook("next_saturday_night")
+    $ phone_launch()
+    call screen phone
+    if not messaging_window_complete("next_saturday_night"):
+        "A conversa continuaria quando vocês tivessem tempo."
+    $ phone_available = False
+    $ phone_used_today = True
     return
 

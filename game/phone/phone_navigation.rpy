@@ -13,7 +13,7 @@ init python:
         messaging_selected_conversation = "list"
 
     def phone_open(tela):
-        global phone_nav, phone_app, messaging_selected_conversation, unread_messages
+        global phone_nav, phone_app, messaging_selected_conversation
         if not phone_nav:
             phone_nav = ["home"]
         if phone_nav[-1] == tela:
@@ -25,7 +25,6 @@ init python:
         elif tela == "messages":
             phone_app = "MSG"
             messaging_selected_conversation = "list"
-            unread_messages = 0
         elif tela == "chat":
             phone_app = "MSG"
             messaging_selected_conversation = phone_chat_atual
@@ -40,8 +39,8 @@ init python:
     def phone_open_chat(conversation):
         global phone_chat_atual
         phone_chat_atual = conversation
-        messaging_select_conversation(conversation)
         phone_open("chat")
+        messaging_select_conversation(conversation)
 
     def phone_back():
         global phone_nav, phone_app, messaging_selected_conversation

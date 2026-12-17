@@ -1,8 +1,8 @@
 screen phone_shortcut():
     if phone_opened and not renpy.get_screen("save") and not renpy.get_screen("load"):
         key "K_ESCAPE" action (Function(phone_back) if len(phone_nav) > 1 else [Function(phone_close), Hide("phone"), Return()])
-    if (phone_available and not phone_used_today) or messaging_active_session is not None:
-        key "K_TAB" action [SetVariable("phone_used_today", True), SetVariable("phone_available", False), Function(phone_launch), Call("phone_overlay_flow")]
+    if phone_available:
+        key "K_TAB" action [SetVariable("phone_used_today", True), Function(phone_launch), Call("phone_overlay_flow")]
 
 screen quick_menu():
     if not main_menu and not renpy.get_screen("phone"):
@@ -10,8 +10,8 @@ screen quick_menu():
             xalign 0.985
             yalign 0.985
             spacing 8
-            if (phone_available and not phone_used_today) or messaging_active_session is not None:
-                textbutton "CELULAR  [unread_messages]" action [SetVariable("phone_used_today", True), SetVariable("phone_available", False), Function(phone_launch), Call("phone_overlay_flow")] style "small_utility_button"
+            if phone_available:
+                textbutton ("CELULAR  [unread_messages]" if unread_messages > 0 else "CELULAR") action [SetVariable("phone_used_today", True), Function(phone_launch), Call("phone_overlay_flow")] style "small_utility_button"
             textbutton "SALVAR" action ShowMenu("save") style "small_utility_button"
 
 transform phone_scene_motion:
@@ -58,54 +58,62 @@ screen phone():
                 add Solid("#08081255")
                 use phone_home(pw, ph)
             else:
-                add Solid(colors["ink"])
-                if phone_page in ("messages", "chat", "group_details"):
-                    vbox:
+                vbox:
+                    xfill True
+                    yfill True
+                    spacing 0
+                    $ top_safe = msg_px(ph, "screen_inset_top")
+                    $ side_left = msg_px(pw, "screen_inset_left")
+                    $ side_right = msg_px(pw, "screen_inset_right")
+                    $ bottom_safe = msg_px(ph, "screen_inset_bottom")
+                    null height top_safe
+                    fixed:
                         xfill True
-                        yfill True
-                        null height msg_px(ph, "top_inset")
-                        if phone_page == "messages":
-                            hbox:
-                                xfill True
-                                ysize msg_px(ph, "header_height")
-                                text "Mensagens" size msg_font(pw, "title") font MSG_UI_CONFIG["font"] color MSG_UI_CONFIG["colors"]["primary"] bold True yalign 0.5
+                        ysize msg_px(ph, "status_height")
+                        text messaging_clock_time(advance=False) xpos side_left yalign 0.5 size max(11, int(pw * 0.036)) font MSG_UI_CONFIG["font"] color "#fff8ff" bold True
+                        text "4G  WIFI  100%" xpos pw - side_right xanchor 1.0 yalign 0.5 size max(10, int(pw * 0.033)) font MSG_UI_CONFIG["font"] color "#fff8ff" bold True
+                    if phone_page in ("messages", "chat", "group_details"):
                         frame:
                             xfill True
                             yfill True
-                            padding (msg_px(pw, "page_pad"), msg_px(ph, "bubble_pad_y"))
+                            padding (side_left, 0, side_right, bottom_safe)
                             background Solid(MSG_UI_CONFIG["colors"]["background"])
-                            use messaging_app(pw, ph)
-                else:
-                    vbox:
-                        xfill True yfill True
-                        null height int(ph * 0.145)
-                        hbox:
+                            use messaging_app(pw - side_left - side_right, ph - top_safe - msg_px(ph, "status_height") - bottom_safe)
+                    else:
+                        vbox:
                             xfill True
-                            text ("GALERIA" if phone_app == "Galeria" else ("M\u00daSICA" if phone_app == "M\u00fasicas" else PHONE_VISUAL["texts"]["game_name"])) size 12 color colors["text"] bold True xalign 0.5 yalign 0.5
-                        frame:
-                            xfill True yfill True
-                            background Solid("#101321ee")
-                            padding (8, 6)
-                            if phone_app == "Galeria":
-                                use gallery_app
-                            elif phone_app == "M\u00fasicas":
-                                use music_app
-                            elif phone_app == "Jogo":
-                                use simple_game
+                            yfill True
+                            null height int(ph * 0.04)
+                            hbox:
+                                xfill True
+                                ysize msg_px(ph, "header_height")
+                                if len(phone_nav) > 1:
+                                    textbutton "<" action [Function(phone_click_sound), Function(phone_back)] id "phone_back":
+                                        xsize msg_px(pw, "header_button")
+                                        xfill False
+                                        yfill True
+                                        padding (0, 0)
+                                        background None
+                                        hover_background None
+                                        text_font MSG_UI_CONFIG["font"]
+                                        text_size msg_font(pw, "title")
+                                        text_color MSG_UI_CONFIG["colors"]["primary"]
+                                        text_hover_color MSG_UI_CONFIG["colors"]["primary"]
+                                text ("GALERIA" if phone_app == "Galeria" else ("M\u00daSICA" if phone_app == "M\u00fasicas" else PHONE_VISUAL["texts"]["game_name"])) size 12 color colors["text"] bold True xalign 0.5 yalign 0.5
+                            frame:
+                                xfill True
+                                yfill True
+                                background Solid("#101321ee")
+                                padding (8, 6)
+                                if phone_app == "Galeria":
+                                    use gallery_app
+                                elif phone_app == "M\u00fasicas":
+                                    use music_app
+                                elif phone_app == "Jogo":
+                                    use simple_game
 
         add PHONE_VISUAL["frame"] xysize (sw, sh)
         add "images/phone/phone_hand_glow.png" xysize (sw, sh)
-        if len(phone_nav) > 1:
-            textbutton "<" action [Function(phone_click_sound), Function(phone_back)] style "phone_close_button" id "phone_back":
-                xpos px + int(pw * 0.035)
-                ypos py + int(ph * 0.065)
-        hbox:
-            xpos px + int(pw * (0.15 if len(phone_nav) > 1 else 0.04))
-            ypos py + int(ph * 0.068)
-            xsize int(pw * (0.80 if len(phone_nav) > 1 else 0.92))
-            text ("21:08" if messaging_active_session in ("friday_night", "saturday_night", "tuesday_night", "thursday_night", "next_friday_night", "next_saturday_night") else "09:17") size max(11, int(pw * 0.036)) font MSG_UI_CONFIG["font"] color "#fff8ff" bold True
-            null width 0 xfill True
-            text "4G  WIFI  100%" size max(10, int(pw * 0.033)) font MSG_UI_CONFIG["font"] color "#fff8ff" bold True
         textbutton "X" action [Function(phone_close), Hide("phone"), Return()] style "phone_external_close_button" id "phone_external_close":
             xpos 28
             ypos 28
@@ -219,16 +227,34 @@ screen messaging_app(view_w, view_h):
         vbox:
             xfill True
             yfill True
-            spacing msg_px(view_h, "bubble_gap")
+            spacing 0
+            fixed:
+                xfill True
+                ysize msg_px(view_h, "header_height")
+                textbutton "<" action [Function(phone_click_sound), Function(phone_back)] id "phone_back":
+                    xpos 0
+                    xsize msg_px(view_w, "header_button")
+                    yfill True
+                    padding (0, 0)
+                    background None
+                    hover_background None
+                    text_font MSG_UI_CONFIG["font"]
+                    text_size msg_font(view_w, "title")
+                    text_color c["primary"]
+                    text_hover_color c["primary"]
+                text "Mensagens" xpos msg_px(view_w, "header_button") + msg_px(view_w, "chat_gap") xanchor 0.0 yalign 0.5 size msg_font(view_w, "title") font MSG_UI_CONFIG["font"] color c["primary"] bold True
             frame:
                 xfill True
                 ysize msg_px(view_h, "search_height")
-                padding (pad, 0)
+                padding (pad, 0, pad, 0)
                 background Frame(MSG_UI_CONFIG["assets"]["surface"], MSG_UI_CONFIG["fixed_sizes"]["panel_radius"], MSG_UI_CONFIG["fixed_sizes"]["panel_radius"])
-                hbox:
-                    spacing pad
-                    add MSG_UI_CONFIG["assets"]["search_icon"] xysize (msg_px(view_w, "chat_avatar"), msg_px(view_w, "chat_avatar")) yalign 0.5
-                    text MSG_UI_CONFIG["search_text"] size msg_font(view_w, "search") font MSG_UI_CONFIG["font"] color c["secondary"] yalign 0.5
+                fixed:
+                    xfill True
+                    yfill True
+                    $ search_icon_size = msg_px(view_w, "search_icon")
+                    $ search_gap = msg_px(view_w, "chat_gap")
+                    add MSG_UI_CONFIG["assets"]["search_icon"] xpos 0 yalign 0.5 xysize (search_icon_size, search_icon_size)
+                    text MSG_UI_CONFIG["search_text"] xpos search_icon_size + search_gap xanchor 0.0 yalign 0.5 size msg_font(view_w, "search") font MSG_UI_CONFIG["font"] color c["secondary"] layout "nobreak"
             viewport:
                 id "messaging_list_view"
                 xfill True
@@ -237,7 +263,7 @@ screen messaging_app(view_w, view_h):
                 draggable True
                 vbox:
                     xfill True
-                    for conv in messaging_contacts + [key for key in messaging_history if key not in messaging_contacts]:
+                    for conv in messaging_sorted_conversations():
                         if conv in PHONE_CONTACT_INFO:
                             use msg_conversation_row(conv, view_w, view_h)
     elif phone_page == "group_details":
@@ -246,110 +272,133 @@ screen messaging_app(view_w, view_h):
         $ conv = phone_chat_atual or messaging_selected_conversation
         $ info = PHONE_CONTACT_INFO.get(conv, {"name": conv})
         $ history = messaging_history.get(conv, [])
+        $ conversation_session = messaging_session_for_conversation(conv)
+        $ current = messaging_current_round(conversation_session) if conversation_session else None
+        $ chat_header_height = msg_px(view_h, "chat_header")
+        $ back_width = msg_px(view_w, "header_button")
+        $ header_avatar_d = msg_px(view_w, "chat_avatar")
+        $ header_gap = msg_px(view_w, "chat_gap")
+        $ header_avatar_path = MSG_UI_CONFIG["avatars"].get(conv, MSG_UI_CONFIG["fallback_avatars"].get(conv))
+        $ chat_divider_height = max(1, msg_px(view_w, "divider"))
+        $ reply_height = msg_px(view_h, "reply_panel") if current else 0
+        $ history_height = max(1, view_h - chat_header_height - chat_divider_height - reply_height)
         vbox:
             xfill True
             yfill True
-            spacing msg_px(view_h, "bubble_gap")
-            hbox:
+            spacing 0
+            fixed:
                 xfill True
-                ysize msg_px(view_h, "chat_header")
-                null width msg_px(view_w, "chat_margin")
+                ysize chat_header_height
+                frame:
+                    xpos 0
+                    xsize back_width
+                    yfill True
+                    padding (0, 0)
+                    background None
+                    textbutton "<" action [Function(phone_click_sound), Function(phone_back)] id "phone_back":
+                        xfill True
+                        yfill True
+                        padding (0, 0)
+                        background None
+                        hover_background None
+                        text_font MSG_UI_CONFIG["font"]
+                        text_size msg_font(view_w, "title")
+                        text_color c["primary"]
+                        text_hover_color c["primary"]
                 if conv == "group":
                     button:
                         id "msg_group_details"
+                        xpos back_width
+                        xsize view_w - back_width
+                        yfill True
+                        padding (0, 0)
                         background None
                         hover_background None
                         action Function(phone_open, "group_details")
-                        hbox:
-                            spacing msg_px(view_w, "chat_gap")
-                            use msg_avatar(conv, msg_px(view_w, "chat_avatar"))
-                            vbox:
-                                yalign 0.5
-                                text info["name"] size msg_font(view_w, "name") font MSG_UI_CONFIG["font"] color c["primary"] bold True
-                                text MSG_UI_CONFIG["group_subtitle"] size msg_font(view_w, "small") font MSG_UI_CONFIG["font"] color c["secondary"]
-                else:
-                    hbox:
-                        spacing msg_px(view_w, "chat_gap")
-                        use msg_avatar(conv, msg_px(view_w, "chat_avatar"))
-                        vbox:
-                            yalign 0.5
-                            text info["name"] size msg_font(view_w, "name") font MSG_UI_CONFIG["font"] color c["primary"] bold True
-                            text MSG_UI_CONFIG["private_subtitle"] size msg_font(view_w, "small") font MSG_UI_CONFIG["font"] color c["secondary"]
-                null width msg_px(view_w, "chat_margin")
-            add Solid(c["divider"]) xysize (view_w, max(1, msg_px(view_w, "divider")))
+                if header_avatar_path:
+                    add header_avatar_path xpos back_width + header_gap yalign 0.5 xysize (header_avatar_d, header_avatar_d) fit "cover"
+                vbox:
+                    xpos back_width + header_gap + header_avatar_d + header_gap
+                    yalign 0.5
+                    xsize view_w - (back_width + header_gap + header_avatar_d + 2 * header_gap)
+                    spacing 0
+                    text info["name"] size msg_font(view_w, "name") font MSG_UI_CONFIG["font"] color c["primary"] bold True xalign 0.0
+                    text (MSG_UI_CONFIG["group_subtitle"] if conv == "group" else MSG_UI_CONFIG["private_subtitle"]) size msg_font(view_w, "small") font MSG_UI_CONFIG["font"] color c["secondary"] xalign 0.0
+            add Solid(c["divider"]) xysize (view_w, chat_divider_height)
             viewport:
                 id "messaging_history_view"
                 xfill True
-                yfill True
-                ysize msg_px(view_h, "history_height")
+                ysize history_height
                 mousewheel True
                 draggable True
                 yinitial 1.0
                 vbox:
                     xfill True
+                    yminimum history_height
+                    null height 0 yfill True
                     spacing msg_px(view_h, "bubble_gap")
                     for i, item in enumerate(history):
                         $ show_avatar = (i == 0 or history[i - 1]["own"] or history[i - 1]["sender"] != item["sender"])
                         use msg_chat_bubble(item["sender"], item["text"], item["time"], item["own"], conv, show_avatar, view_w, view_h)
-                    null height msg_px(view_h, "history_bottom_pad")
-            if messaging_active_session and messaging_conversation_for_session(messaging_active_session) == conv:
-                $ current = messaging_current_round()
+            if conversation_session:
                 if current:
                     frame:
                         xfill True
-                        ysize msg_px(view_h, "reply_panel")
-                        padding (pad, msg_px(view_h, "bubble_gap"))
+                        ysize reply_height
+                        padding (pad, msg_px(view_h, "bubble_gap"), pad, msg_px(view_h, "bubble_gap"))
                         background Solid(c["surface"])
                         vbox:
                             xfill True
+                            yfill True
                             spacing msg_px(view_h, "bubble_gap")
-                            text MSG_UI_CONFIG["reply_title"] size msg_font(view_w, "small") font MSG_UI_CONFIG["font"] color c["secondary"]
                             for i, option in enumerate(current["choices"][:3]):
                                 button:
                                     id ("message_choice_" + str(i))
                                     xfill True
+                                    yfill True
                                     ysize msg_px(view_h, "reply_button")
-                                    padding (8, 4)
+                                    padding (pad, 4)
                                     background Frame(MSG_UI_CONFIG["assets"]["received"], MSG_UI_CONFIG["fixed_sizes"]["button_radius"], MSG_UI_CONFIG["fixed_sizes"]["button_radius"])
                                     hover_background Frame(MSG_UI_CONFIG["assets"]["sent"], MSG_UI_CONFIG["fixed_sizes"]["button_radius"], MSG_UI_CONFIG["fixed_sizes"]["button_radius"])
-                                    action Function(messaging_submit_choice, i)
+                                    action Function(messaging_submit_choice, i, conversation_session)
                                     text option[0] size msg_font(view_w, "choice") font MSG_UI_CONFIG["font"] color c["primary"] hover_color c["primary"] xalign 0.5 yalign 0.5 text_align 0.5
-            elif conv not in messaging_contacts:
-                textbutton "Adicionar contato" action Function(messaging_add_contact, conv) style "msg_header_button" xfill True
+            if conv in ("blonde", "gothic", "popular") and conv not in messaging_contacts:
+                textbutton "Adicionar contato" action Function(messaging_add_contact, conv) style "msg_header_button" xfill True id "msg_add_open_contact"
 
 screen msg_conversation_row(contact, view_w, view_h):
     $ c = MSG_UI_CONFIG["colors"]
-    $ history = messaging_history.get(contact, [])
     $ info = PHONE_CONTACT_INFO[contact]
-    $ preview = history[-1]["text"] if history else "Nova conversa"
-    $ preview = preview[:24] + ("..." if len(preview) > 24 else "")
+    $ history = messaging_history.get(contact, [])
+    $ preview = messaging_preview(contact)
     $ last_time = history[-1]["time"] if history else ""
     $ d = msg_px(view_w, "avatar")
+    $ meta_width = msg_px(view_w, "row_meta")
+    $ column_gap = msg_px(view_w, "chat_gap")
     button:
         id ("messaging_open_" + contact)
         xfill True
         ysize msg_px(view_h, "row_height")
-        padding (msg_px(view_w, "page_pad"), 2)
+        padding (msg_px(view_w, "page_pad"), 0)
         background None
         hover_background Solid(c["surface_hover"])
         action Function(phone_open_chat, contact)
         hbox:
             xfill True
             yfill True
-            spacing msg_px(view_w, "page_pad")
+            xsize view_w - 2 * msg_px(view_w, "page_pad")
+            spacing column_gap
             use msg_avatar(contact, d)
             vbox:
-                xsize int(view_w * 0.48)
+                xsize view_w - 2 * msg_px(view_w, "page_pad") - d - meta_width - 2 * column_gap
                 yalign 0.5
                 spacing 2
-                text info["name"] size msg_font(view_w, "name") font MSG_UI_CONFIG["font"] color c["primary"] bold True
-                text preview size msg_font(view_w, "preview") font MSG_UI_CONFIG["font"] color c["secondary"] layout "nobreak"
+                text info["name"] size msg_font(view_w, "name") font MSG_UI_CONFIG["font"] color c["primary"] bold True xfill True layout "nobreak"
+                text preview size msg_font(view_w, "preview") font MSG_UI_CONFIG["font"] color c["secondary"] xmaximum int(view_w - 2 * msg_px(view_w, "page_pad") - d - meta_width - 2 * column_gap) layout "nobreak"
             vbox:
-                xsize msg_px(view_w, "avatar")
+                xsize meta_width
                 yalign 0.5
-                xalign 1.0
                 spacing 4
-                text last_time size msg_font(view_w, "time") font MSG_UI_CONFIG["font"] color c["secondary"] xalign 1.0
+                text last_time size msg_font(view_w, "time") font MSG_UI_CONFIG["font"] color c["secondary"] xfill True text_align 1.0
                 if messaging_unread.get(contact, 0) > 0:
                     fixed:
                         xysize (msg_px(view_w, "chat_avatar") // 2, msg_px(view_w, "chat_avatar") // 2)
@@ -362,9 +411,9 @@ screen msg_avatar(contact, diameter):
     $ avatar_path = MSG_UI_CONFIG["avatars"].get(contact)
     $ fallback_path = MSG_UI_CONFIG["fallback_avatars"].get(contact)
     if avatar_path:
-        add avatar_path xysize (diameter, diameter)
+        add avatar_path xysize (diameter, diameter) fit "cover"
     elif fallback_path:
-        add fallback_path xysize (diameter, diameter)
+        add fallback_path xysize (diameter, diameter) fit "cover"
     else:
         text PHONE_CONTACT_INFO.get(contact, {}).get("name", " ")[0].upper() size int(diameter * 0.48) color MSG_UI_CONFIG["colors"]["primary"] xalign 0.5 yalign 0.5
 
@@ -391,7 +440,10 @@ screen msg_chat_bubble(sender, message, time, own, conversation, show_avatar, vi
         else:
             null width msg_px(view_w, "chat_margin")
             if show_avatar:
-                use msg_avatar(sender_id, avatar_d)
+                fixed:
+                    xysize (avatar_d, avatar_d)
+                    yalign 1.0
+                    use msg_avatar(sender_id, avatar_d)
             else:
                 null width avatar_d
             vbox:
@@ -415,15 +467,30 @@ screen msg_group_details(view_w, view_h):
     vbox:
         xfill True
         yfill True
-        spacing msg_px(view_h, "bubble_gap")
+        spacing 0
         hbox:
             xfill True
-            ysize msg_px(view_h, "chat_header")
+            ysize msg_px(view_h, "header_height")
+            frame:
+                xsize msg_px(view_w, "header_button")
+                yfill True
+                padding (0, 0)
+                background None
+                textbutton "<" action [Function(phone_click_sound), Function(phone_back)] id "phone_back":
+                    xfill True
+                    yfill True
+                    padding (0, 0)
+                    background None
+                    hover_background None
+                    text_font MSG_UI_CONFIG["font"]
+                    text_size msg_font(view_w, "title")
+                    text_color c["primary"]
+                    text_hover_color c["primary"]
             text "Integrantes" size msg_font(view_w, "title") font MSG_UI_CONFIG["font"] color c["primary"] bold True yalign 0.5
         add Solid(c["divider"]) xysize (view_w, max(1, msg_px(view_w, "divider")))
         viewport:
             xfill True
-            ysize int(view_h * 0.43)
+            yfill True
             mousewheel True
             vbox:
                 xfill True
