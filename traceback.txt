@@ -1,7 +1,7 @@
 ﻿I'm sorry, but an uncaught exception occurred.
 
 While running game code:
-Exception: Could not load the game. Perhaps the script changed in an incompatible way.
+renpy.test.types.RenpyTestAssertionError: failed: <Assert (game/tests.rpy:566)>
 
 -- Full Traceback ------------------------------------------------------------
 
@@ -12,27 +12,14 @@ Traceback (most recent call last):
   File "renpy/test/testexecution.py", line 592, in execute
     self.node_state = self.node.execute(self.node_state, elapsed)
                       ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "renpy/test/testast.py", line 1687, in execute
-    scoped_exec(self.source, self.hide)
-    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "renpy/test/testast.py", line 1947, in scoped_exec
-    renpy.test.testexecution.scoped_exec(source, hide)
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
-  File "renpy/test/testexecution.py", line 303, in scoped_exec
-    renpy.python.py_exec_bytecode(dedent(source), hide, globals=globals, locals=scope)
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "renpy/python.py", line 1262, in py_exec_bytecode
-    exec(bytecode, globals, locals)
-    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<string>", line 1, in <module>
-  File "renpy/loadsave.py", line 734, in load
-    log.unfreeze(roots, label="_after_load")
-    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "renpy/rollback.py", line 1096, in unfreeze
-    raise Exception("Could not load the game. Perhaps the script changed in an incompatible way.")
-Exception: Could not load the game. Perhaps the script changed in an incompatible way.
+  File "renpy/test/testast.py", line 1741, in execute
+    renpy.test.testreporter.reporter.log_assert(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "renpy/test/testreporter.py", line 887, in log_assert
+    raise RenpyTestAssertionError(f"{status.value}: {assert_node}")
+renpy.test.types.RenpyTestAssertionError: failed: <Assert (game/tests.rpy:566)>
 
 Windows-11-10.0.26300-SP0 AMD64
 Ren'Py 8.6.2.26112614
 Entre Linhas 0.1
-Wed Dec 16 14:43:44 2026
+Thu Dec 17 17:36:06 2026

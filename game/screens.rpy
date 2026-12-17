@@ -292,13 +292,17 @@ screen pause_options():
 
 screen game_menu(title="MENU"):
     tag menu
+    modal True
+    zorder 1000
     key "K_ESCAPE" action ([SetVariable("_menu_return_to_title", False), Hide("load"), Hide("preferences"), Hide("about"), Hide("history"), Hide("save"), ShowMenu("main_menu")] if _menu_return_to_title else Return())
     add Solid("#080d17f5")
     frame:
-        xalign 0.5 yalign 0.5 xsize 1120 ysize 690
+        xalign 0.5 yalign 0.5 xsize min(int(config.screen_width * 0.94), 1120) ysize min(int(config.screen_height * 0.94), 690)
         background Solid("#111c2bee")
         padding (38, 28)
         vbox:
+            xfill True
+            yfill True
             spacing 14
             hbox:
                 text title size 34 color "#b5f2e8" bold True
@@ -308,7 +312,14 @@ screen game_menu(title="MENU"):
                 xfill True
                 ysize 2
                 background Solid("#6fc8bd")
-            transclude
+            viewport:
+                id "game_menu_content"
+                xfill True
+                yfill True
+                mousewheel True
+                draggable True
+                scrollbars "vertical"
+                transclude
 
 screen save():
     use game_menu("SALVAR"):

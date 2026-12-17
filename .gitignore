@@ -15,3 +15,6 @@ Thumbs.db
 
 # Dados locais do Ren'Py
 .renpy-user-data/
+game/cache/
+game/**/*.rpyc
+game/saves/*

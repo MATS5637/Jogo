@@ -3,10 +3,33 @@ init python:
     _test.timeout = 20.0
 
     def test_submit_choice(option_index, session_id=None):
+        test_drain_pending()
         accepted = messaging_submit_choice(option_index, session_id)
         if accepted:
-            messaging_deliver_pending(session_id)
+            test_drain_pending()
         return accepted
+
+    def test_drain_pending(session_id=None):
+        steps = 0
+        while messaging_pending_delivery and steps < 100 and (session_id is None or session_id in messaging_pending_delivery):
+            current_id = session_id or next(iter(messaging_pending_delivery))
+            pending = messaging_pending_delivery[current_id]
+            if pending.get("current") is None:
+                messaging_tick_pending()
+                pending = messaging_pending_delivery.get(current_id)
+                if pending is None:
+                    steps += 1
+                    continue
+            pending["remaining"] = 0
+            messaging_deliver_pending(current_id)
+            steps += 1
+        return steps
+
+    def test_pause_messaging_clock():
+        store.messaging_delivery_paused = True
+
+    def test_resume_messaging_clock():
+        store.messaging_delivery_paused = False
 
     def test_phone_viewport_fits(widget_id):
         viewport = renpy.get_displayable("phone", widget_id)
@@ -90,6 +113,9 @@ testcase title_menu_space_confirmation:
     assert screen "main_menu"
     keysym "K_DOWN" repeat 3
     keysym "K_SPACE"
+    assert screen "preferences"
+    assert eval renpy.get_displayable("preferences", "game_menu_content") is not None
+    click id "main_menu_item_0"
     assert screen "preferences"
     keysym "K_ESCAPE"
     assert screen "main_menu"
@@ -257,6 +283,7 @@ testcase messaging_order_clock_and_unread:
     $ messaging_active_session = None
     $ messaging_active_window = None
     $ messaging_schedule_hook("friday_night")
+    $ test_drain_pending("friday_night")
     assert eval messaging_history["group"][-1]["time"] == "21:08"
     $ first_time = messaging_history["group"][-1]["time"]
     $ test_submit_choice(0)
@@ -368,12 +395,19 @@ testcase phone_home_and_messages_render:
     assert eval phone_nav == ["home"]
     pause 0.6
     screenshot "phone-home.png"
+    click id "phone_settings"
+    assert eval phone_nav[-1] == "Configura\u00e7\u00f5es"
+    assert eval renpy.get_displayable("phone", "phone_setting_main_volume") is not None
+    click id "phone_back"
+    assert eval phone_nav == ["home"]
     click id "phone_msg"
     assert eval phone_app == "MSG"
     assert eval phone_nav == ["home", "messages"]
     assert eval test_phone_viewport_fits("messaging_list_view")
     screenshot "phone-messages.png"
     click id "messaging_open_group"
+    $ test_drain_pending("tutorial")
+    $ renpy.restart_interaction()
     screenshot "phone-tutorial.png"
     assert eval messaging_selected_conversation == "group"
     assert eval phone_nav == ["home", "messages", "chat"]
@@ -399,6 +433,8 @@ testcase phone_home_and_messages_render:
     assert eval messaging_selected_conversation == "blonde"
     click id "phone_back"
     click id "messaging_open_group"
+    $ test_drain_pending("tutorial")
+    $ renpy.restart_interaction()
     screenshot "phone-tutorial.png"
     $ affection_blonde = 4
     $ affection_popular = 3
@@ -406,7 +442,7 @@ testcase phone_home_and_messages_render:
     $ protagonist_tone = 7
     click id "message_choice_0"
     assert eval bool(messaging_pending_delivery)
-    $ messaging_deliver_pending()
+    $ test_drain_pending("tutorial")
     assert eval not messaging_pending_delivery
     assert eval messaging_tutorial_done
     assert eval messaging_tutorial_done
@@ -449,6 +485,8 @@ testcase scene_speaker_order_and_saturday_routes:
     assert eval all(len(act_a_saturday_route(route)) == 2 for route in ("blonde", "popular", "gothic"))
 
 testcase messaging_pending_delivery_and_round_counts:
+    $ test_pause_messaging_clock()
+    assert eval messaging_delivery_paused
     $ messaging_initialized = False
     $ messaging_contacts = []
     $ messaging_history = {}
@@ -471,6 +509,7 @@ testcase messaging_pending_delivery_and_round_counts:
     assert eval messaging_typing_delay("Oi.") == 0.87
     assert eval messaging_typing_delay("x" * 200) == 3.0
     $ messaging_unlock_session("friday_night")
+    $ test_drain_pending("friday_night")
     $ before = len(messaging_history["group"])
     $ original_round = messaging_current_round()
     $ sent_message = original_round["choices"][0][1]
@@ -483,10 +522,51 @@ testcase messaging_pending_delivery_and_round_counts:
     assert eval bool(messaging_pending_delivery)
     assert eval messaging_submit_choice(1) is False
     assert eval len([item for item in messaging_history["group"] if item["own"]]) == 1
-    $ messaging_pending_delivery["friday_night"]["remaining"] = 0.2
-    $ messaging_tick_pending()
-    assert eval bool(messaging_pending_delivery)
-    $ messaging_tick_pending()
+    $ test_drain_pending("friday_night")
     assert eval sum(1 for item in messaging_history["group"] if item["text"] == reply_message) == 1
     assert eval messaging_session_state["friday_night"]["round"] == 1
     assert eval not messaging_pending_delivery
+    $ test_resume_messaging_clock()
+
+testcase messaging_individual_serial_queue:
+    $ test_pause_messaging_clock()
+    assert eval messaging_delivery_paused
+    $ messaging_initialized = False
+    $ messaging_contacts = []
+    $ messaging_history = {}
+    $ messaging_unread = {}
+    $ messaging_session_state = {}
+    $ messaging_pending_delivery = {}
+    $ messaging_unlocked_sessions = []
+    $ messaging_active_session = None
+    $ messaging_tutorial_done = True
+    $ messaging_initialize()
+    $ PHONE_MESSAGE_SESSIONS["queue_test"] = {"conversation": "group", "rounds": [{"incoming": [("Akari", "Primeira mensagem."), ("Akari", "Segunda mensagem."), ("Rei", "Terceira mensagem.")], "choices": [("Certo", "Minha resposta.", [("Akari", "Recebi."), ("Nanami", "Vou organizar."), ("Rei", "Sem foguete.")], (0, 0, 0))]}, {"incoming": [("Rei", "Próxima rodada.")], "choices": [("Certo", "Continuo.", "Rei: Vamos lá.", (0, 0, 0))]}]}
+    $ phone_opened = False
+    $ messaging_unlock_session("queue_test")
+    assert eval len(messaging_pending_delivery["queue_test"]["messages"]) == 3
+    assert eval len(messaging_history["group"]) == 3
+    $ messaging_tick_pending()
+    assert eval messaging_pending_delivery["queue_test"]["current"]["sender"] == "Akari"
+    $ messaging_pending_delivery["queue_test"]["remaining"] = 0
+    $ messaging_deliver_pending("queue_test")
+    assert eval [item["text"] for item in messaging_history["group"]][-1] == "Primeira mensagem."
+    assert eval messaging_pending_delivery["queue_test"]["current"] is None
+    $ messaging_tick_pending()
+    assert eval messaging_pending_delivery["queue_test"]["current"]["sender"] == "Akari"
+    assert eval [item["sender"] for item in messaging_history["group"]][-1] == "Akari"
+    $ test_drain_pending("queue_test")
+    assert eval [item["text"] for item in messaging_history["group"]][-3:] == ["Primeira mensagem.", "Segunda mensagem.", "Terceira mensagem."]
+    assert eval messaging_session_state["queue_test"]["round"] == 0
+    $ open(config.basedir + "/queue_debug.txt", "a").write("CHOICE=" + repr(messaging_current_round("queue_test")["choices"][0][2]) + "\\n")
+    $ messaging_submit_choice(0, "queue_test")
+    $ open(config.basedir + "/queue_debug.txt", "a").write("PENDING=" + repr(messaging_pending_delivery.get("queue_test")) + "\\n")
+    assert eval messaging_history["group"][-1]["own"]
+    assert eval messaging_session_state["queue_test"]["round"] == 0
+    $ test_drain_pending("queue_test")
+    assert eval messaging_session_state["queue_test"]["round"] == 1
+    assert eval all(text in [item["text"] for item in messaging_history["group"]] for text in ("Recebi.", "Vou organizar.", "Sem foguete.", "Próxima rodada."))
+    assert eval [item["sender"] for item in messaging_history["group"] if item["text"] in ("Recebi.", "Vou organizar.", "Sem foguete.")] == ["Akari", "Nanami", "Rei"]
+    assert eval messaging_history["group"][-1]["text"] == "Próxima rodada."
+    $ PHONE_MESSAGE_SESSIONS.pop("queue_test")
+    $ test_resume_messaging_clock()

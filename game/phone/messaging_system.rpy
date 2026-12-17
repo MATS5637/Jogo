@@ -15,6 +15,7 @@ default messaging_activity_counter = 0
 default messaging_active_window = None
 default messaging_narrative_time = "09:17"
 default messaging_pending_delivery = {}
+default messaging_delivery_paused = False
 
 define PHONE_CONTACT_INFO = {
     "popular": {"name": "Akari", "number": "090-4102-1706"},
@@ -226,6 +227,14 @@ init python:
         messaging_unread = messaging_unread or {}
         messaging_activity = messaging_activity or {}
         messaging_pending_delivery = messaging_pending_delivery or {}
+        # Saves from older builds stored at most one reply per session.
+        for session_id, pending in list(messaging_pending_delivery.items()):
+            if isinstance(pending, dict) and "messages" not in pending:
+                message = {"sender": pending.get("responder", ""), "text": pending.get("reply", "")}
+                messaging_pending_delivery[session_id] = {
+                    "conversation": pending.get("conversation"), "messages": [message],
+                    "current": None, "phase": "reply", "remaining": float(pending.get("remaining", pending.get("delay", 1.0))),
+                }
         messaging_activity_counter = max([int(messaging_activity_counter)] + [int(value) for value in messaging_activity.values()])
         for conversation in messaging_history:
             messaging_unread[conversation] = max(0, int(messaging_unread.get(conversation, 0)))
@@ -381,7 +390,7 @@ init python:
 
     def messaging_seed_current_round(session_id=None):
         session_id = session_id or messaging_active_session
-        if session_id in messaging_pending_delivery:
+        if not session_id or session_id in messaging_pending_delivery:
             return
         current = messaging_current_round(session_id)
         if current is None:
@@ -391,11 +400,17 @@ init python:
         key = "%s:%d" % (session_id, index)
         if key not in state["seeded"]:
             conversation = messaging_session_conversation(session_id)
+            messages = []
             for sender, message in current["incoming"]:
                 if sender == "route":
                     sender = PHONE_CONTACT_INFO.get(route_choice, PHONE_CONTACT_INFO["popular"])["name"]
-                messaging_append(conversation, sender, message, session_id=session_id)
+                messages.append({"sender": sender, "text": message})
             state["seeded"].append(key)
+            if messages:
+                messaging_pending_delivery[session_id] = {
+                    "conversation": conversation, "messages": messages, "current": None,
+                    "phase": "incoming", "remaining": 0.0,
+                }
 
     def messaging_submit_choice(option_index, session_id=None):
         global messaging_active_session, messaging_tutorial_done, route_choice, phone_available, phone_used_today
@@ -418,9 +433,23 @@ init python:
             responder = PHONE_CONTACT_INFO[data["target"]]["name"]
         else:
             responder = ("Nanami", "Akari", "Rei")[max(range(3), key=lambda i: scores[i])]
+        replies = reply if isinstance(reply, (list, tuple)) else [reply]
+        reply_messages = []
+        for reply_item in replies:
+            if isinstance(reply_item, (list, tuple)) and len(reply_item) == 2:
+                reply_sender, reply_text = reply_item
+            else:
+                original_text = str(reply_item)
+                reply_sender, separator, parsed_text = original_text.partition(": ")
+                if not separator or not parsed_text:
+                    reply_sender = responder
+                reply_text = original_text
+            reply_messages.append({"sender": reply_sender or responder, "text": reply_text})
+        delay = messaging_typing_delay(reply_messages[0]["text"]) if reply_messages else 0.0
         messaging_pending_delivery[session_id] = {
-            "conversation": conversation, "responder": responder, "reply": reply,
-            "delay": messaging_typing_delay(reply), "remaining": messaging_typing_delay(reply),
+            "conversation": conversation,
+            "messages": reply_messages,
+            "current": None, "phase": "reply", "remaining": delay,
         }
 
         if data.get("conversation") == "group":
@@ -434,8 +463,6 @@ init python:
         for i, route in enumerate(("blonde", "popular", "gothic")):
             state["score"][route] += scores[i]
         state["last_choice"] = option_index
-        if renpy.get_screen("phone") is not None:
-            renpy.restart_interaction()
         return True
 
     def messaging_tick_pending():
@@ -443,7 +470,13 @@ init python:
             return
         session_id = next(iter(messaging_pending_delivery))
         pending = messaging_pending_delivery[session_id]
-        pending["remaining"] = max(0.0, float(pending.get("remaining", pending["delay"])) - 0.1)
+        if pending.get("current") is None:
+            if not pending["messages"]:
+                return messaging_deliver_pending(session_id)
+            pending["current"] = pending["messages"].pop(0)
+            pending["remaining"] = messaging_typing_delay(pending["current"]["text"])
+            return
+        pending["remaining"] = max(0.0, float(pending.get("remaining", 1.0)) - 0.1)
         if pending["remaining"] <= 0:
             return messaging_deliver_pending(session_id)
 
@@ -452,27 +485,33 @@ init python:
         if not messaging_pending_delivery:
             return False
         session_id = session_id or next(iter(messaging_pending_delivery))
-        pending = messaging_pending_delivery.pop(session_id, None)
+        pending = messaging_pending_delivery.get(session_id)
         if not pending:
             return False
-        messaging_append(pending["conversation"], pending["responder"], pending["reply"], session_id=session_id)
+        current_message = pending.get("current")
+        if current_message:
+            messaging_append(pending["conversation"], current_message["sender"], current_message["text"], session_id=session_id)
+            pending["current"] = None
+        if pending.get("messages"):
+            pending["remaining"] = 0.0
+            return True
+        messaging_pending_delivery.pop(session_id, None)
         state = messaging_session_state[session_id]
-        state["round"] += 1
-        if state["round"] >= len(messaging_session_rounds(session_id)):
-            state["complete"] = True
-            if session_id == "tutorial":
-                messaging_tutorial_done = True
-            elif session_id == "friday_night":
-                messaging_finish_friday()
-            if messaging_active_session == session_id:
-                messaging_active_session = None
-            if messaging_active_window and messaging_window_complete(messaging_active_window):
-                phone_available = False
-                phone_used_today = True
-        else:
-            messaging_seed_current_round(session_id)
-        if renpy.get_screen("phone") is not None:
-            renpy.restart_interaction()
+        if pending.get("phase") == "reply":
+            state["round"] += 1
+            if state["round"] >= len(messaging_session_rounds(session_id)):
+                state["complete"] = True
+                if session_id == "tutorial":
+                    messaging_tutorial_done = True
+                elif session_id == "friday_night":
+                    messaging_finish_friday()
+                if messaging_active_session == session_id:
+                    messaging_active_session = None
+                if messaging_active_window and messaging_window_complete(messaging_active_window):
+                    phone_available = False
+                    phone_used_today = True
+            else:
+                messaging_seed_current_round(session_id)
         return True
 
     def messaging_finish_friday():

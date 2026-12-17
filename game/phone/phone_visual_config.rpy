@@ -11,7 +11,6 @@ define PHONE_VISUAL = {
     },
     "texts": {
         "phone_name": "ENTRE LINHAS",
-        "decorative_notice": "N\u00e3o preciso disso agora",
         "game_name": "COUNT",
     },
     "dock": (

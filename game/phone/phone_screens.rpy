@@ -14,16 +14,6 @@ screen quick_menu():
                 textbutton ("CELULAR  [unread_messages]" if unread_messages > 0 else "CELULAR") action [SetVariable("phone_used_today", True), Function(phone_launch), Call("phone_overlay_flow")] style "small_utility_button"
             textbutton "SALVAR" action ShowMenu("save") style "small_utility_button"
 
-transform phone_scene_motion:
-    on show:
-        alpha (1.0 if persistent.reduce_motion else 0.0)
-        zoom (1.0 if persistent.reduce_motion else 1.035)
-        ease 0.4 alpha 1.0 zoom 1.0
-    yoffset 0
-    linear 0.9 yoffset (0 if persistent.reduce_motion else 1)
-    linear 0.9 yoffset 0
-    repeat
-
 transform phone_icon_hover:
     on hover:
         ease 0.1 zoom 1.05 matrixcolor BrightnessMatrix(0.12)
@@ -41,12 +31,9 @@ screen phone():
     $ pw, ph = int(sw * rw) + 16, int(sh * rh) + 16
     $ colors = PHONE_VISUAL["colors"]
     $ phone_page = phone_nav[-1] if phone_nav else "home"
-    timer 0.1 action Function(messaging_tick_pending) repeat True modal False id "messaging_delivery_clock"
-
     fixed:
         xysize (sw, sh)
         xalign 0.5 yalign 0.5
-        at phone_scene_motion
         add PHONE_VISUAL["background"] xysize (sw, sh)
 
         frame:
@@ -100,7 +87,7 @@ screen phone():
                                         text_size msg_font(pw, "title")
                                         text_color MSG_UI_CONFIG["colors"]["primary"]
                                         text_hover_color MSG_UI_CONFIG["colors"]["primary"]
-                                text ("GALERIA" if phone_app == "Galeria" else ("M\u00daSICA" if phone_app == "M\u00fasicas" else PHONE_VISUAL["texts"]["game_name"])) size 12 color colors["text"] bold True xalign 0.5 yalign 0.5
+                                text ("GALERIA" if phone_app == "Galeria" else ("M\u00daSICA" if phone_app == "M\u00fasicas" else ("CONFIGURA\u00c7\u00d5ES" if phone_app == "Configura\u00e7\u00f5es" else PHONE_VISUAL["texts"]["game_name"]))) size 12 color colors["text"] bold True xalign 0.5 yalign 0.5
                             frame:
                                 xfill True
                                 yfill True
@@ -112,6 +99,8 @@ screen phone():
                                     use music_app
                                 elif phone_app == "Jogo":
                                     use simple_game
+                                elif phone_app == "Configurações":
+                                    use phone_settings_app
 
         add PHONE_VISUAL["frame"] xysize (sw, sh)
         add "images/phone/phone_hand_glow.png" xysize (sw, sh)
@@ -131,12 +120,20 @@ screen phone_home(view_w, view_h):
     vbox:
         xfill True yfill True
         null height msg_px(view_h, "top_inset")
+        fixed:
+            xfill True
+            ysize msg_px(view_h, "status_height")
+            text messaging_clock_time(advance=False) xpos int(view_w * 0.055) yalign 0.5 size max(11, int(view_w * 0.036)) font MSG_UI_CONFIG["font"] color "#fff8ff" bold True
+            text "4G  WIFI  100%" xpos int(view_w * 0.945) xanchor 1.0 yalign 0.5 size max(10, int(view_w * 0.033)) font MSG_UI_CONFIG["font"] color "#fff8ff" bold True
         grid 4 3:
             xfill True
             xspacing int(view_w * 0.012)
             yspacing int(view_h * 0.012)
             for title, icon in PHONE_VISUAL["decorative_apps"]:
-                use decorative_tile(title, icon, view_w, view_h)
+                if title == "Configurações":
+                    use settings_tile(title, icon, view_w, view_h)
+                else:
+                    use decorative_tile(title, icon, view_w, view_h)
         null yfill True
         hbox:
             xfill True
@@ -170,30 +167,54 @@ screen app_tile(title, icon, app, view_w, view_h):
 
 screen decorative_tile(title, icon, view_w, view_h):
     $ icon_path = "images/phone/" + icon
+    fixed:
+        xfill True
+        ysize int(view_h * 0.085)
+        vbox:
+            xalign 0.5 spacing 2
+            add icon_path xysize (int(view_w * 0.115), int(view_h * 0.058))
+            text title size 7 color "#fffaff" xalign 0.5 outlines [(1, "#090813dd", 0, 0)]
+
+screen settings_tile(title, icon, view_w, view_h):
+    $ icon_path = "images/phone/" + icon
     button:
+        id "phone_settings"
         xfill True
         ysize int(view_h * 0.085)
         background None
         hover_background None
-        action [Function(phone_click_sound), Show("phone_notice", message=PHONE_VISUAL["texts"]["decorative_notice"])]
+        action [Function(phone_click_sound), Function(phone_open, "Configurações")]
         vbox:
             xalign 0.5 spacing 2
             add icon_path xysize (int(view_w * 0.115), int(view_h * 0.058)) at phone_icon_hover
             text title size 7 color "#fffaff" xalign 0.5 outlines [(1, "#090813dd", 0, 0)]
 
-screen phone_notice(message):
-    zorder 300
-    timer 1.5 action Hide("phone_notice")
-    $ rx, ry, rw, rh = PHONE_VISUAL["screen_rect"]
-    $ px, py = int(config.screen_width * rx), int(config.screen_height * ry)
-    $ pw, ph = int(config.screen_width * rw), int(config.screen_height * rh)
-    frame:
-        xpos px + int(pw * 0.1)
-        ypos py + int(ph * 0.62)
-        xsize int(pw * 0.8)
-        background Solid("#171321ee")
-        padding (8, 7)
-        text message size 10 color "#f8f1ff" xalign 0.5 text_align 0.5
+screen phone_settings_app():
+    vbox:
+        xfill True
+        yfill True
+        spacing 10
+        text "ÁUDIO" size 11 color "#b5f2e8" bold True
+        text "Volume geral" size 9 color "#ffffff"
+        bar value Preference("main volume") xfill True id "phone_setting_main_volume"
+        text "Música" size 9 color "#ffffff"
+        bar value Preference("music volume") xfill True
+        text "Efeitos sonoros" size 9 color "#ffffff"
+        bar value Preference("sound volume") xfill True
+        text "LEITURA" size 11 color "#b5f2e8" bold True
+        text "Velocidade do texto" size 9 color "#ffffff"
+        bar value Preference("text speed") xfill True
+        textbutton ("Avanço automático: ligado" if _preferences.afm_enable else "Avanço automático: desligado") action Preference("auto-forward", "toggle") style "phone_track_button"
+        text "TELA" size 11 color "#b5f2e8" bold True
+        hbox:
+            spacing 6
+            textbutton "Janela" action Preference("display", "window") style "phone_track_button"
+            textbutton "Tela cheia" action Preference("display", "fullscreen") style "phone_track_button"
+        textbutton ("Reduzir animações: ligado" if persistent.reduce_motion else "Reduzir animações: desligado") action ToggleField(persistent, "reduce_motion") style "phone_track_button"
+
+screen messaging_delivery_clock():
+    if not messaging_delivery_paused and (not main_menu or renpy.get_screen("phone") is not None) and messaging_pending_delivery:
+        timer 0.1 action Function(messaging_tick_pending) repeat True modal False id "messaging_delivery_clock"
 
 screen simple_game():
     vbox:
@@ -274,7 +295,8 @@ screen messaging_app(view_w, view_h):
         $ info = PHONE_CONTACT_INFO.get(conv, {"name": conv})
         $ history = messaging_history.get(conv, [])
         $ conversation_session = messaging_session_for_conversation(conv)
-        $ pending_message = messaging_pending_delivery.get(conversation_session) if conversation_session else None
+        $ pending_delivery = messaging_pending_delivery.get(conversation_session) if conversation_session else None
+        $ pending_message = pending_delivery.get("current") if pending_delivery else None
         $ current = messaging_current_round(conversation_session) if conversation_session else None
         $ chat_header_height = msg_px(view_h, "chat_header")
         $ back_width = msg_px(view_w, "header_button")
@@ -342,8 +364,8 @@ screen messaging_app(view_w, view_h):
                     for i, item in enumerate(history):
                         $ show_avatar = (i == 0 or history[i - 1]["own"] or history[i - 1]["sender"] != item["sender"])
                         use msg_chat_bubble(item["sender"], item["text"], item["time"], item["own"], conv, show_avatar, view_w, view_h)
-                    if pending_message and pending_message["conversation"] == conv:
-                        use msg_typing_indicator(pending_message["responder"], view_w, view_h)
+                    if pending_message and pending_delivery["conversation"] == conv:
+                        use msg_typing_indicator(pending_message["sender"], view_w, view_h)
             if conversation_session:
                 if current and not messaging_pending_delivery:
                     frame:
