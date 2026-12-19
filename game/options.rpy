@@ -58,7 +58,6 @@ init python:
     config.keymap["rollback"] = [key for key in config.keymap["rollback"] if key != "mousedown_4"]
     config.overlay_screens.append("quick_menu")
     config.overlay_screens.append("phone_shortcut")
-    config.overlay_screens.append("messaging_delivery_clock")
 
 init -10 python:
     if not hasattr(persistent, "reduce_motion"):

@@ -405,7 +405,13 @@ testcase phone_home_and_messages_render:
     assert eval phone_nav == ["home", "messages"]
     assert eval test_phone_viewport_fits("messaging_list_view")
     screenshot "phone-messages.png"
+    click id "messaging_open_popular"
+    screenshot "phone-chat-private.png"
+    click id "phone_back"
     click id "messaging_open_group"
+    pause 0.2
+    assert eval messaging_pending_delivery["tutorial"]["current"]["sender"] == "Akari"
+    screenshot "phone-chat-typing.png"
     $ test_drain_pending("tutorial")
     $ renpy.restart_interaction()
     screenshot "phone-tutorial.png"
@@ -545,6 +551,9 @@ testcase messaging_individual_serial_queue:
     $ phone_opened = False
     $ messaging_unlock_session("queue_test")
     assert eval len(messaging_pending_delivery["queue_test"]["messages"]) == 3
+    $ delivery_snapshot = renpy.compat.pickle.dumps(messaging_pending_delivery)
+    $ messaging_pending_delivery = renpy.compat.pickle.loads(delivery_snapshot)
+    assert eval messaging_pending_delivery["queue_test"]["messages"][0]["sender"] == "Akari"
     assert eval len(messaging_history["group"]) == 3
     $ messaging_tick_pending()
     assert eval messaging_pending_delivery["queue_test"]["current"]["sender"] == "Akari"
@@ -558,11 +567,12 @@ testcase messaging_individual_serial_queue:
     $ test_drain_pending("queue_test")
     assert eval [item["text"] for item in messaging_history["group"]][-3:] == ["Primeira mensagem.", "Segunda mensagem.", "Terceira mensagem."]
     assert eval messaging_session_state["queue_test"]["round"] == 0
-    $ open(config.basedir + "/queue_debug.txt", "a").write("CHOICE=" + repr(messaging_current_round("queue_test")["choices"][0][2]) + "\\n")
     $ messaging_submit_choice(0, "queue_test")
-    $ open(config.basedir + "/queue_debug.txt", "a").write("PENDING=" + repr(messaging_pending_delivery.get("queue_test")) + "\\n")
     assert eval messaging_history["group"][-1]["own"]
     assert eval messaging_session_state["queue_test"]["round"] == 0
+    $ delivery_snapshot = renpy.compat.pickle.dumps(messaging_pending_delivery)
+    $ messaging_pending_delivery = renpy.compat.pickle.loads(delivery_snapshot)
+    assert eval len(messaging_pending_delivery["queue_test"]["messages"]) == 3
     $ test_drain_pending("queue_test")
     assert eval messaging_session_state["queue_test"]["round"] == 1
     assert eval all(text in [item["text"] for item in messaging_history["group"]] for text in ("Recebi.", "Vou organizar.", "Sem foguete.", "Próxima rodada."))

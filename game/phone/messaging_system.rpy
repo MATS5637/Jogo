@@ -300,11 +300,15 @@ init python:
             state["minute_offset"] = int(state.get("minute_offset", 0)) + 1
         return result
 
+    def messaging_status_time():
+        return getattr(renpy.store, "messaging_narrative_time", "09:40")
+
     def messaging_append(conversation, sender, message, own=False, time=None, session_id=None):
         global messaging_activity_counter, messaging_activity, messaging_narrative_time
         messaging_initialize()
         time = time or messaging_clock_time(session_id, advance=bool(session_id or messaging_active_session))
-        item = {"sender": sender, "text": message, "time": time, "own": own}
+        item = {"sender": sender, "text": message, "time": time, "own": own,
+                "day": getattr(renpy.store, "story_day", "sexta-feira")}
         messaging_narrative_time = time
         messaging_history.setdefault(conversation, []).append(item)
         messaging_activity_counter += 1
@@ -433,10 +437,10 @@ init python:
             responder = PHONE_CONTACT_INFO[data["target"]]["name"]
         else:
             responder = ("Nanami", "Akari", "Rei")[max(range(3), key=lambda i: scores[i])]
-        replies = reply if isinstance(reply, (list, tuple)) else [reply]
+        replies = [reply] if isinstance(reply, str) else reply
         reply_messages = []
         for reply_item in replies:
-            if isinstance(reply_item, (list, tuple)) and len(reply_item) == 2:
+            if (isinstance(reply_item, tuple) or type(reply_item) is type([])) and len(reply_item) == 2:
                 reply_sender, reply_text = reply_item
             else:
                 original_text = str(reply_item)
@@ -465,10 +469,10 @@ init python:
         state["last_choice"] = option_index
         return True
 
-    def messaging_tick_pending():
+    def messaging_tick_pending(session_id=None):
         if not messaging_pending_delivery:
             return
-        session_id = next(iter(messaging_pending_delivery))
+        session_id = session_id or next(iter(messaging_pending_delivery))
         pending = messaging_pending_delivery[session_id]
         if pending.get("current") is None:
             if not pending["messages"]:

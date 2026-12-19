@@ -1,7 +1,9 @@
 ﻿I'm sorry, but an uncaught exception occurred.
 
 While running game code:
-renpy.test.types.RenpyTestAssertionError: failed: <Assert (game/tests.rpy:566)>
+renpy.test.types.RenpyTestScreenshotError: C:\Users\mathe\Downloads\Jogo\tests\screenshots\phone-messages.png (pixel difference: 19667 > 0)
+Current image saved to C:\Users\mathe\Downloads\Jogo\tests\screenshots\phone-messages.new.png
+Difference image saved to C:\Users\mathe\Downloads\Jogo\tests\screenshots\phone-messages.diff.png
 
 -- Full Traceback ------------------------------------------------------------
 
@@ -12,14 +14,15 @@ Traceback (most recent call last):
   File "renpy/test/testexecution.py", line 592, in execute
     self.node_state = self.node.execute(self.node_state, elapsed)
                       ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "renpy/test/testast.py", line 1741, in execute
-    renpy.test.testreporter.reporter.log_assert(self)
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
-  File "renpy/test/testreporter.py", line 887, in log_assert
-    raise RenpyTestAssertionError(f"{status.value}: {assert_node}")
-renpy.test.types.RenpyTestAssertionError: failed: <Assert (game/tests.rpy:566)>
+  File "renpy/test/testast.py", line 1844, in execute
+    raise RenpyTestScreenshotError(
+    ...<3 lines>...
+    )
+renpy.test.types.RenpyTestScreenshotError: C:\Users\mathe\Downloads\Jogo\tests\screenshots\phone-messages.png (pixel difference: 19667 > 0)
+Current image saved to C:\Users\mathe\Downloads\Jogo\tests\screenshots\phone-messages.new.png
+Difference image saved to C:\Users\mathe\Downloads\Jogo\tests\screenshots\phone-messages.diff.png
 
 Windows-11-10.0.26300-SP0 AMD64
 Ren'Py 8.6.2.26112614
 Entre Linhas 0.1
-Thu Dec 17 17:36:06 2026
+Thu Dec 17 20:31:29 2026
